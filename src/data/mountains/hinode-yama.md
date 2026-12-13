@@ -3,12 +3,12 @@ order: 19
 slug: "hinode-yama"
 name: "Mt. Hinode"
 japaneseName: "日の出山"
-region: "Tokyo"
+region: "Ome / Hinode, Tokyo"
 elevation: "902 m"
-difficulty: "Moderate"
-bestSeason: "Spring–autumn"
+difficulty: "Easy to moderate"
+bestSeason: "Year-round (spring–autumn best)"
 episodes: "S4 Ep 8"
-summary: "Keep the Mitake adventure going with a rewarding ridge walk to Hinode’s summit."
+summary: "The ridge-walk finale of the Mitake trip, where Aoi treats everyone to hot chocolate at the summit."
 image: "https://commons.wikimedia.org/wiki/Special:FilePath/%E6%97%A5%E3%81%AE%E5%87%BA%E5%B1%B1%E5%B1%B1%E9%A0%82.jpg?width=1400"
 photoSource: "https://commons.wikimedia.org/wiki/File:%E6%97%A5%E3%81%AE%E5%87%BA%E5%B1%B1%E5%B1%B1%E9%A0%82.jpg"
 ---
@@ -16,14 +16,18 @@ photoSource: "https://commons.wikimedia.org/wiki/File:%E6%97%A5%E3%81%AE%E5%87%B
 # Mt. Hinode (日の出山)
 
 **Elevation:** 902 m  
-**Location:** Tokyo  
-**Anime appearance:** *Next Summit*, episode 8
+**Location:** Ome / Hinode, Tokyo  
+**Anime appearances:** *Next Summit*, episode 8
 
-The group keeps the adventure going beyond Mt. Mitake, following the ridge to Hinode. This rewarding continuation turns a shrine visit into a longer day on the trail.
+After their power-spot tour of Mt. Mitake, Aoi, Hinata, Kokona and Honoka follow the ridge trail onward to Hinode's open summit.
+
+At the top, Aoi springs a surprise: she has brought everything to make hot chocolate, and the four share it along with orange peel — Aoi's idea of a girls-only Valentine's Day. Hinata notes that the shrine visit seems to have worked its magic on Honoka and Kokona, giving the episode a sweet, low-key ending after a day of nervous glances.
+
+Hinode's summit is broad and sunny, with views over the Kanto plain toward the city, which makes it a popular spot for a picnic break. From Mitake it is roughly an hour's walk on a well-marked trail; many hikers then descend to Tsurutsuru Onsen for a soak before the bus back to Musashi-Itsukaichi Station.
 
 ## Sources
 
-- [Official Next Summit episode 8 guide](https://yamanosusume-ns.com/story/08.html)
-- [YAMAP episode 8 hiking guide](https://yamap.com/magazine/42093)
+- [YAMAP: Next Summit episode 8 locations](https://yamap.com/magazine/42093)
+- [creco: Yama no Susume episode location list](https://creco.net/hiking/yamanosusume/)
 
-*The official synopsis does not name this second summit. Elevation and general route difficulty are geographic references.*
+*Elevation and general route difficulty are geographic references, not details stated by the anime. Always check official access and conditions.*
