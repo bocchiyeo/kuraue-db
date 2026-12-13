@@ -19,19 +19,33 @@
 
         <q-space />
 
-        <ActionButton variant="nav" label="Home" to="/" />
-        <ActionButton variant="nav" label="Mountains" to="/mountains" />
+        <ActionButton variant="nav" label="Home" to="/" class="nav-link" :class="{ 'is-current': route.path === '/' }" />
+        <ActionButton
+          variant="nav"
+          label="Mountains"
+          to="/mountains"
+          class="nav-link"
+          :class="{ 'is-current': route.path.startsWith('/mountains') }"
+        />
       </q-toolbar>
     </q-header>
 
     <q-page-container class="page-shell">
-      <router-view />
+      <router-view v-slot="{ Component, route: viewRoute }">
+        <transition name="page" mode="out-in" @enter="notifyPageSwapped">
+          <component :is="Component" :key="viewRoute.path" />
+        </transition>
+      </router-view>
     </q-page-container>
   </q-layout>
 </template>
 
 <script setup>
+import { useRoute } from 'vue-router'
 import ActionButton from '../components/ActionButton.vue'
+import { notifyPageSwapped } from '../router/page-transition'
+
+const route = useRoute()
 </script>
 
 <style scoped>
@@ -58,5 +72,52 @@ import ActionButton from '../components/ActionButton.vue'
 
 .page-shell {
   position: relative;
+  overflow-x: clip;
+}
+
+/* Active-route indicator: a short underline that grows in */
+.nav-link {
+  position: relative;
+}
+
+.nav-link::after {
+  position: absolute;
+  right: 0.75rem;
+  bottom: 5px;
+  left: 0.75rem;
+  height: 2px;
+  border-radius: 2px;
+  background: #e6d39e;
+  content: '';
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.nav-link.is-current::after {
+  transform: scaleX(1);
+}
+
+/* Page transition: quick fade-up out, softer settle in */
+.page-enter-active {
+  transition:
+    opacity 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.page-leave-active {
+  transition:
+    opacity 0.16s ease-in,
+    transform 0.16s ease-in;
+}
+
+.page-enter-from {
+  opacity: 0;
+  transform: translateY(14px);
+}
+
+.page-leave-to {
+  opacity: 0;
+  transform: translateY(-6px);
 }
 </style>

@@ -2,12 +2,12 @@
   <q-page class="home-page">
     <section class="hero" aria-labelledby="home-title">
       <div class="hero-content">
-        <p class="eyebrow"><q-icon name="landscape" size="16px" /> Yama no Susume</p>
-        <h1 id="home-title">Welcome to<br />KuraueDB</h1>
-        <p class="hero-description">
+        <p class="eyebrow reveal" style="--i: 0"><q-icon name="landscape" size="16px" /> Yama no Susume</p>
+        <h1 id="home-title" class="reveal" style="--i: 1">Welcome to<br />KuraueDB</h1>
+        <p class="hero-description reveal" style="--i: 2">
           Discover the mountains Hinata and her friends climbed
         </p>
-        <div class="hero-actions">
+        <div class="hero-actions reveal" style="--i: 3">
           <router-link class="hero-link hero-link-primary" to="/mountains">
             Browse the archive
             <q-icon name="north_east" size="17px" />
@@ -18,7 +18,7 @@
           </router-link>
         </div>
       </div>
-      <p class="hero-caption">A fan-made mountain guide</p>
+      <p class="hero-caption reveal" style="--i: 5">A fan-made mountain guide</p>
     </section>
 
     <section id="featured-mountains" class="featured-section" aria-labelledby="featured-title">
@@ -31,10 +31,12 @@
 
       <div class="mountains-grid">
         <MountainCard
-          v-for="mountain in featuredMountains"
+          v-for="(mountain, index) in featuredMountains"
           :key="mountain.slug"
+          class="reveal"
           :mountain="mountain"
           :link-to="`/mountains/${mountain.slug}`"
+          :style="{ '--i': index + 4 }"
         />
       </div>
 

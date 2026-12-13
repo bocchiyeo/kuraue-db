@@ -6,6 +6,7 @@ import {
   createWebHashHistory,
 } from 'vue-router'
 import routes from './routes'
+import { waitForPageSwap } from './page-transition'
 
 /*
  * If not building with SSR mode, you can
@@ -24,7 +25,15 @@ export default defineRouter(function (/* { store, ssrContext } */) {
       : createWebHashHistory
 
   const Router = createRouter({
-    scrollBehavior: (to, from, savedPosition) => {
+    scrollBehavior: async (to, from, savedPosition) => {
+      const samePage = to.path === from.path || !from.matched.length
+
+      // Let the outgoing page finish its leave animation before scrolling,
+      // so it doesn't jump to the top mid-fade.
+      if (!samePage) {
+        await waitForPageSwap()
+      }
+
       if (savedPosition) {
         return savedPosition
       }
@@ -32,7 +41,7 @@ export default defineRouter(function (/* { store, ssrContext } */) {
       if (to.hash) {
         return {
           el: to.hash,
-          behavior: 'smooth',
+          behavior: samePage ? 'smooth' : 'auto',
         }
       }
 

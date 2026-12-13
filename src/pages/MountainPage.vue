@@ -11,15 +11,16 @@
 
     <template v-else>
       <header class="mountain-hero" :style="{ '--mountain-image': `url('${mountain.image}')` }">
+        <div class="hero-photo" aria-hidden="true" />
         <div class="hero-scrim" />
         <div class="hero-inner">
           <div class="hero-copy">
-            <h1>{{ mountain.name }}</h1>
-            <p v-if="mountain.japaneseName" class="japanese-name">{{ mountain.japaneseName }}</p>
-            <p class="hero-summary">{{ mountain.summary }}</p>
+            <h1 class="reveal" style="--i: 0">{{ mountain.name }}</h1>
+            <p v-if="mountain.japaneseName" class="japanese-name reveal" style="--i: 1">{{ mountain.japaneseName }}</p>
+            <p class="hero-summary reveal" style="--i: 2">{{ mountain.summary }}</p>
           </div>
         </div>
-        <div class="hero-attribution">
+        <div class="hero-attribution reveal" style="--i: 4">
           <span class="hero-location">{{ mountain.region }}</span>
           <a
             v-if="mountain.photoSource"
@@ -32,7 +33,7 @@
       </header>
 
       <main class="profile-content">
-        <section class="fact-strip" aria-label="Mountain details">
+        <section class="fact-strip reveal" style="--i: 3" aria-label="Mountain details">
           <div class="fact">
             <span>Elevation</span>
             <strong>{{ mountain.elevation }}</strong>
@@ -51,7 +52,7 @@
           </div>
         </section>
 
-        <article class="article-panel">
+        <article class="article-panel reveal" style="--i: 5">
           <div class="article-heading">
             <p class="eyebrow dark">The story behind the climb</p>
             <span class="article-mark" aria-hidden="true"><q-icon name="landscape" size="22px" /></span>
@@ -208,11 +209,20 @@ const renderedHtml = computed(() => renderMarkdown(mountain.value?.content || ''
   align-items: flex-end;
   overflow: hidden;
   padding: 42px 32px 52px;
+  isolation: isolate;
   background-color: #344c3c;
+  color: #fff;
+}
+
+/* Photo sits on its own layer so it can settle in without moving the text */
+.hero-photo {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
   background-image: var(--mountain-image);
   background-position: center 48%;
   background-size: cover;
-  color: #fff;
+  animation: hero-settle 1.6s var(--ease-out-soft) both;
 }
 
 .mountain-hero::before,
@@ -560,6 +570,9 @@ const renderedHtml = computed(() => renderMarkdown(mountain.value?.content || ''
   .mountain-hero {
     min-height: 460px;
     padding: 26px 20px 82px;
+  }
+
+  .hero-photo {
     background-position: center;
   }
 

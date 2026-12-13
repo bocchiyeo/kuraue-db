@@ -32,20 +32,31 @@
           </label>
         </div>
 
-        <div v-if="filteredMountains.length" class="mountains-grid">
+        <TransitionGroup
+          tag="div"
+          class="mountains-grid"
+          name="card"
+          appear
+          appear-from-class="card-appear-from"
+          appear-active-class="card-appear-active"
+          appear-to-class="card-appear-to"
+        >
           <MountainCard
-            v-for="mountain in filteredMountains"
+            v-for="(mountain, index) in filteredMountains"
             :key="mountain.slug"
             :mountain="mountain"
             :link-to="`/mountains/${mountain.slug}`"
+            :style="{ '--i': index }"
           />
-        </div>
-        <div v-else class="empty-state">
-          <q-icon name="landscape" size="36px" />
-          <h3>No peaks found</h3>
-          <p>Try another name, place, episode, or season.</p>
-          <button type="button" @click="clearFilters">Clear filters</button>
-        </div>
+        </TransitionGroup>
+        <Transition name="empty">
+          <div v-if="!filteredMountains.length" class="empty-state">
+            <q-icon name="landscape" size="36px" />
+            <h3>No peaks found</h3>
+            <p>Try another name, place, episode, or season.</p>
+            <button type="button" @click="clearFilters">Clear filters</button>
+          </div>
+        </Transition>
       </section>
 
     </div>
@@ -312,14 +323,36 @@ const clearFilters = () => {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    scroll-behavior: auto !important;
-    transition-duration: 0.01ms !important;
-  }
+/* Filtering: newcomers fade in, removed cards drop out instantly and the rest
+   glide to their new slots (FLIP via the -move class). */
+.card-appear-active {
+  animation: reveal-up 0.6s var(--ease-out-soft) both;
+  animation-delay: calc(min(var(--i, 0), 8) * var(--reveal-step) + 120ms);
+}
+
+.card-enter-active {
+  transition:
+    opacity 0.3s ease,
+    transform 0.4s var(--ease-out-soft);
+}
+
+.card-enter-from {
+  opacity: 0;
+  transform: scale(0.96);
+}
+
+.card-move {
+  transition: transform 0.45s var(--ease-out-soft);
+}
+
+.empty-enter-active {
+  transition:
+    opacity 0.3s ease,
+    transform 0.4s var(--ease-out-soft);
+}
+
+.empty-enter-from {
+  opacity: 0;
+  transform: translateY(8px);
 }
 </style>
