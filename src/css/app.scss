@@ -31,7 +31,9 @@
 }
 
 .reveal {
-  animation: reveal-up 0.6s var(--ease-out-soft) both;
+  // backwards (not both): hold the start state during the delay, then release
+  // transform so hover lifts on revealed elements still work.
+  animation: reveal-up 0.6s var(--ease-out-soft) backwards;
   animation-delay: calc(min(var(--i, 0), 8) * var(--reveal-step) + 120ms);
 }
 

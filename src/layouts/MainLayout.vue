@@ -27,6 +27,13 @@
           class="nav-link"
           :class="{ 'is-current': route.path.startsWith('/mountains') }"
         />
+        <ActionButton
+          variant="nav"
+          label="Characters"
+          to="/characters"
+          class="nav-link"
+          :class="{ 'is-current': route.path === '/characters' }"
+        />
       </q-toolbar>
     </q-header>
 
@@ -119,5 +126,31 @@ const route = useRoute()
 .page-leave-to {
   opacity: 0;
   transform: translateY(-6px);
+}
+
+/* Three nav links don't fit beside the wordmark on phones: keep the avatar only */
+@media (max-width: 520px) {
+  .q-toolbar {
+    padding-inline: 8px;
+  }
+
+  .brand-title {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+  }
+
+  .nav-link {
+    padding-inline: 0.55rem;
+    font-size: 0.9rem;
+  }
+
+  .nav-link::after {
+    right: 0.55rem;
+    left: 0.55rem;
+  }
 }
 </style>

@@ -73,6 +73,7 @@ import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 import ActionButton from '../components/ActionButton.vue'
 import mountains from '../data/mountains'
+import { renderMarkdown } from '../utils/markdown'
 
 const route = useRoute()
 
@@ -81,113 +82,15 @@ const mountain = computed(() => {
   return mountains.find((entry) => entry.slug === slug) || null
 })
 
-const escapeHtml = (value) =>
-  value
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#039;')
-
-const renderInline = (value) =>
-  escapeHtml(value)
-    .replace(/`([^`]+)`/g, '<code>$1</code>')
-    .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
-    .replace(/\*([^*]+)\*/g, '<em>$1</em>')
-    .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+|\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noreferrer">$1</a>')
-
-const renderMarkdown = (source) => {
-  if (!source) return ''
-
-  const lines = source
-    .trim()
-    .split(/\n/)
-    .filter((line, index) => {
-      if (index === 0 && /^#\s+/.test(line)) return false
-      return !/^\*\*(?:Elevation|Location|Anime appearances?):\*\*/.test(line)
-    })
-  let html = ''
-  let paragraph = []
-  let listItems = []
-  let codeLines = []
-  let inCodeBlock = false
-
-  const flushParagraph = () => {
-    if (!paragraph.length) return
-    html += `<p>${renderInline(paragraph.join(' '))}</p>`
-    paragraph = []
-  }
-
-  const flushList = () => {
-    if (!listItems.length) return
-    html += `<ul>${listItems.map((item) => `<li>${item}</li>`).join('')}</ul>`
-    listItems = []
-  }
-
-  for (const rawLine of lines) {
-    const line = rawLine.trimEnd()
-
-    if (line.startsWith('```')) {
-      flushParagraph()
-      flushList()
-
-      if (inCodeBlock) {
-        html += `<pre><code>${escapeHtml(codeLines.join('\n'))}</code></pre>`
-        codeLines = []
-        inCodeBlock = false
-      } else {
-        inCodeBlock = true
-      }
-      continue
-    }
-
-    if (inCodeBlock) {
-      codeLines.push(line)
-      continue
-    }
-
-    if (!line.trim()) {
-      flushParagraph()
-      flushList()
-      continue
-    }
-
-    if (/^#{1,3}\s+/.test(line)) {
-      flushParagraph()
-      flushList()
-      const level = line.match(/^#+/)[0].length
-      const text = line.replace(/^#{1,3}\s+/, '')
-      html += `<h${level}>${renderInline(text)}</h${level}>`
-      continue
-    }
-
-    if (/^>\s+/.test(line)) {
-      flushParagraph()
-      flushList()
-      html += `<blockquote>${renderInline(line.replace(/^>\s+/, ''))}</blockquote>`
-      continue
-    }
-
-    if (/^-\s+/.test(line)) {
-      flushParagraph()
-      listItems.push(renderInline(line.replace(/^-\s+/, '')))
-      continue
-    }
-
-    paragraph.push(line)
-  }
-
-  flushParagraph()
-  flushList()
-
-  if (inCodeBlock && codeLines.length) {
-    html += `<pre><code>${escapeHtml(codeLines.join('\n'))}</code></pre>`
-  }
-
-  return html
+// The profile title and quick-fact lines are already shown in the hero and fact strip.
+const keepProfileLine = (line, index) => {
+  if (index === 0 && /^#\s+/.test(line)) return false
+  return !/^\*\*(?:Elevation|Location|Anime appearances?):\*\*/.test(line)
 }
 
-const renderedHtml = computed(() => renderMarkdown(mountain.value?.content || ''))
+const renderedHtml = computed(() =>
+  renderMarkdown(mountain.value?.content || '', { keepLine: keepProfileLine }),
+)
 </script>
 
 <style scoped>

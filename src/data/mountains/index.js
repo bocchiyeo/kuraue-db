@@ -1,3 +1,5 @@
+import { parseFrontMatter, requireFields } from '../front-matter'
+
 const profileFiles = import.meta.glob('./*.md', {
   eager: true,
   import: 'default',
@@ -18,39 +20,8 @@ const requiredFields = [
 ]
 
 const parseProfile = (source, path) => {
-  source = source.replace(/^\uFEFF/, '')
-  const match = source.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/)
-
-  if (!match) {
-    throw new Error(`Mountain profile is missing front matter: ${path}`)
-  }
-
-  const [, frontMatter, content] = match
-  const metadata = Object.fromEntries(
-    frontMatter.split(/\r?\n/).map((line) => {
-      const field = line.match(/^([a-zA-Z]+):\s*(.*)$/)
-
-      if (!field) {
-        throw new Error(`Invalid front matter in mountain profile: ${path}`)
-      }
-
-      try {
-        return [field[1], field[1] === 'order' ? Number(field[2]) : JSON.parse(field[2])]
-      } catch (error) {
-        throw new Error(`Invalid ${field[1]} value in mountain profile: ${path}`, { cause: error })
-      }
-    }),
-  )
-
-  for (const field of requiredFields) {
-    if (typeof metadata[field] !== 'string' || !metadata[field]) {
-      throw new Error(`Mountain profile requires a non-empty ${field}: ${path}`)
-    }
-  }
-
-  if (!Number.isInteger(metadata.order)) {
-    throw new Error(`Mountain profile requires an integer order: ${path}`)
-  }
+  const { metadata, content } = parseFrontMatter(source, path, 'Mountain profile')
+  requireFields(metadata, requiredFields, path, 'Mountain profile')
 
   for (const episode of metadata.episodes.split(';')) {
     const match = episode
@@ -62,7 +33,7 @@ const parseProfile = (source, path) => {
     }
   }
 
-  return { ...metadata, content: content.trim() }
+  return { ...metadata, content }
 }
 
 const mountains = Object.entries(profileFiles)
