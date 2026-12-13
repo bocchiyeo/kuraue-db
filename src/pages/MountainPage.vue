@@ -390,33 +390,33 @@ const renderedHtml = computed(() => renderMarkdown(mountain.value?.content || ''
   line-height: 1.9;
 }
 
-.markdown-body h2,
-.markdown-body h3 {
+.markdown-body :deep(h2),
+.markdown-body :deep(h3) {
   margin: 2rem 0 0.8rem;
   color: var(--forest-deep);
   line-height: 1.2;
 }
 
-.markdown-body h2 {
+.markdown-body :deep(h2) {
   font-size: clamp(1.35rem, 2.5vw, 1.7rem);
 }
 
-.markdown-body h3 {
+.markdown-body :deep(h3) {
   font-size: 1.12rem;
 }
 
-.markdown-body p,
-.markdown-body ul,
-.markdown-body ol {
+.markdown-body :deep(p),
+.markdown-body :deep(ul),
+.markdown-body :deep(ol) {
   margin: 0 0 1rem;
 }
 
-.markdown-body ul,
-.markdown-body ol {
+.markdown-body :deep(ul),
+.markdown-body :deep(ol) {
   padding-left: 1.3rem;
 }
 
-.markdown-body blockquote {
+.markdown-body :deep(blockquote) {
   margin: 1.5rem 0;
   padding: 1rem 1.2rem;
   border-left: 3px solid #9aaf91;
@@ -425,7 +425,7 @@ const renderedHtml = computed(() => renderMarkdown(mountain.value?.content || ''
   color: #556657;
 }
 
-.markdown-body code {
+.markdown-body :deep(code) {
   background: #edf1e9;
   padding: 0.12rem 0.45rem;
   border-radius: 6px;
@@ -442,13 +442,21 @@ const renderedHtml = computed(() => renderMarkdown(mountain.value?.content || ''
   color: #244a32;
 }
 
-.markdown-body pre {
+.markdown-body :deep(pre) {
   background: #0f172a;
   color: #f8fafc;
   padding: 1rem 1.1rem;
   border-radius: 16px;
   overflow-x: auto;
   box-shadow: inset 0 0 0 1px rgba(148, 163, 184, 0.18);
+}
+
+.markdown-body :deep(pre code) {
+  background: transparent;
+  padding: 0;
+  border-radius: 0;
+  font-size: inherit;
+  color: inherit;
 }
 
 .back-link {

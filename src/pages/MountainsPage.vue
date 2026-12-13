@@ -295,6 +295,12 @@ const clearFilters = () => {
     flex-direction: column;
   }
 
+  /* iOS Safari zooms into form fields under 16px on focus */
+  .search-field input,
+  .season-field select {
+    font-size: 16px;
+  }
+
   .season-field {
     width: 100%;
     min-height: 48px;
