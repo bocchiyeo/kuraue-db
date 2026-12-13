@@ -4,19 +4,15 @@ on:
   push:
     branches:
       - master
-  pull_request:
   workflow_dispatch:
 
 permissions:
   contents: read
 
-concurrency:
-  group: pages
-  cancel-in-progress: true
-
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       contents: read
     steps:
@@ -35,21 +31,28 @@ jobs:
       - name: Lint
         run: npm run lint
 
+      - name: Validate mountain and character profiles
+        run: npm run validate
+
       - name: Build
         run: npm run build
 
       - name: Configure GitHub Pages
-        if: github.event_name != 'pull_request'
         uses: actions/configure-pages@v5
 
       - name: Upload Pages artifact
-        if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v3
         with:
           path: dist/spa
 
   deploy:
-    if: github.event_name != 'pull_request'
+    # A manual run from another branch still gets checked, but only master deploys.
+    if: github.ref == 'refs/heads/master'
+    # Only deploys queue against each other; a newer one waits instead of
+    # cancelling one mid-publish (GitHub's Pages default). Builds run freely.
+    concurrency:
+      group: pages
+      cancel-in-progress: false
     permissions:
       pages: write
       id-token: write
@@ -57,6 +60,8 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
+    # Above deploy-pages' own 10-minute timeout, so its clearer error shows first.
+    timeout-minutes: 15
     needs: build
     steps:
       - name: Deploy to GitHub Pages

@@ -1,0 +1,47 @@
+name: CI
+
+# Checks every push to a branch other than master, and every pull request.
+# Pushes to master are checked by the "Deploy to GitHub Pages" workflow,
+# which runs the same steps before publishing.
+on:
+  push:
+    branches-ignore:
+      - master
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A newer push to the same branch or pull request cancels the older run.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Lint, validate content, build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      # Profiles are parsed in the browser, so a broken one would still build.
+      - name: Validate mountain and character profiles
+        run: npm run validate
+
+      - name: Build
+        run: npm run build

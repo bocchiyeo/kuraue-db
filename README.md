@@ -45,15 +45,28 @@ Other available commands:
 
 ```bash
 npm run lint
+npm run validate
 npm run format
 npm run build
 ```
 
+`npm run validate` checks every mountain and character profile: front matter,
+required fields, episode references, unique slugs and order values, and that
+each slug matches its file name. Profiles are parsed in the browser, so
+`npm run build` alone does not catch a broken profile.
+
+## Continuous integration
+
+The **CI** workflow (`.github/workflows/ci.yml`) runs lint, content validation
+and a production build on every push to a branch other than `master` and on
+every pull request. Pushes to `master` run the same checks in the deploy
+workflow before publishing, so a failing check stops the deploy.
+
 ## Deploy to GitHub Pages
 
-The production build is a static single-page app in `dist/spa`. This repository
-includes a GitHub Actions workflow that runs lint and build checks for pull
-requests and deploys the app to GitHub Pages when changes are pushed to `master`.
+The production build is a static single-page app in `dist/spa`. The deploy
+workflow (`.github/workflows/deploy.yml`) runs lint, content validation and a
+build, then deploys the app to GitHub Pages when changes are pushed to `master`.
 
 To enable deployment:
 
