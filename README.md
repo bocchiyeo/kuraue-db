@@ -201,7 +201,7 @@ text. HTML is escaped, not rendered.
 
 Requirements:
 
-- Node.js `^22.22.0`, 24, 26, 28 or 30 (from `engines` in `package.json`; CI uses Node 24)
+- Node.js `^22.22.0`, `^24.11.0`, 26, 28 or 30 (from `engines` in `package.json`; CI uses Node 24)
 - npm
 
 Install the locked dependencies, then start the dev server:
