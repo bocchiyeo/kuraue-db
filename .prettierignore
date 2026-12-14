@@ -1,0 +1,4 @@
+# Profile front matter is `key: <JSON value>`, not YAML. Prettier would rewrite
+# the strings with single quotes (breaking JSON.parse) and change *italic* to
+# _italic_, which src/utils/markdown.js does not render.
+src/data/**/*.md

@@ -1,0 +1,39 @@
+# Dependabot version updates
+# https://docs.github.com/code-security/dependabot/working-with-dependabot/dependabot-options-reference
+#
+# Every Dependabot pull request is checked by the CI workflow (lint, content
+# validation, build). Merge only when CI passes.
+
+version: 2
+
+updates:
+  # npm packages (package.json / package-lock.json)
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    # Raise the minimum version in package.json as well as the lockfile.
+    versioning-strategy: increase
+    commit-message:
+      prefix: deps
+    groups:
+      # Minor and patch bumps land together in one PR; majors stay separate
+      # so breaking changes can be reviewed one at a time.
+      npm-minor-and-patch:
+        update-types:
+          - minor
+          - patch
+
+  # GitHub Actions used in .github/workflows
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: ci
+    groups:
+      github-actions:
+        patterns:
+          - '*'

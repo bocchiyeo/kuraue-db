@@ -1,84 +1,305 @@
-# KuraueDB (kuraue-db)
+# KuraueDB
 
-Yama no Susume DB for mountains the characters climbed
+KuraueDB is a fan-made guide to the real mountains climbed in the anime _Yama no Susume_
+(_Encouragement of Climb_). Each mountain has a profile with quick facts, the episodes it appears
+in, a short write-up of the climb and links to sources. It is a static single-page app built with
+Quasar 2 and Vue 3.
 
-Mountain profiles document identifiable climbs from anime seasons 1–4. OVA
-locations are not included unless an actual climb is depicted. Episode numbers
-and links to episode or route references are included with each profile.
+**Live site:** <https://bocchiyeo.github.io/kuraue-db/>
 
-Each mountain's metadata and article live together in one Markdown file under
-`src/data/mountains/`. Add or update a profile there; its JSON-formatted
-front matter supplies the card and quick-fact fields, and the Markdown body
-supplies the detail-page article. Peak photos from Wikimedia Commons include
-a `photoSource` link to the file page for attribution and license details;
-unsourced fallback images are identified as illustrative. The detail page links
-to official anime episode material instead of embedding screenshots. The app
-loads these files through `src/data/mountains/index.js`, so there is no separate
-mountain metadata list.
+This is an unofficial fan project. _Yama no Susume_ and its characters belong to their copyright
+holders; character art is linked from the official sites (see
+[Images and attribution](#images-and-attribution)).
 
-## Requirements
+## Contents
 
-- Node.js (one of the versions listed in `package.json`)
+- [Features](#features)
+- [Content scope](#content-scope)
+- [Adding or editing a mountain](#adding-or-editing-a-mountain)
+- [Adding or editing a character](#adding-or-editing-a-character)
+- [Supported Markdown](#supported-markdown)
+- [Images and attribution](#images-and-attribution)
+- [Development](#development)
+- [CI and deployment](#ci-and-deployment)
+- [Project structure](#project-structure)
+
+## Features
+
+- **Home** (`#/`): introduction and the first three mountains by `order`, with a link to the
+  full archive.
+- **Mountain archive** (`#/mountains`): every profile as a card. A search box matches the name,
+  Japanese name, region, episodes and summary; a season filter narrows to Season 1, 2, 3 or
+  _Next Summit_.
+- **Mountain pages** (`#/mountains/<slug>`): photo header with name, Japanese name, summary,
+  region and photo credit; a fact strip (elevation, difficulty, best season, episodes); then the
+  article and its sources. An unknown slug shows a "Trail not found" message.
+- **Characters** (`#/characters`): a card for each main character with official art, role,
+  Japanese name and a short introduction.
+
+## Content scope
+
+- Mountain profiles document identifiable climbs from anime seasons 1–4 (Season 4 is _Next
+  Summit_).
+- A profile's `episodes` field lists only episodes with new on-screen climbing footage.
+  Appearances in recap episodes alone are not listed.
+- OVA locations are not included unless an actual climb is depicted.
+- Elevation, difficulty and best season are general geographic references, not details stated
+  by the anime.
+
+## Adding or editing a mountain
+
+Each mountain is one Markdown file in `src/data/mountains/`. Front matter at the top supplies the
+card and fact-strip fields; the body is the article. Every `.md` file in the folder is loaded
+automatically, so there is no list to register a new profile in.
+
+The file name is the slug: `src/data/mountains/takao-san.md` must have `slug: "takao-san"`, and
+the page is served at `#/mountains/takao-san`.
+
+### Front matter format
+
+The front matter sits between two `---` lines. It is not YAML: each line is `key: <JSON value>`.
+
+- String values are JSON strings, so use double quotes and escape any `"` inside as `\"`.
+- `order` is a bare integer (`order: 2`), not quoted.
+- One field per line, with no blank lines or comments.
+
+| Field          | Required | Format and use                                                                                                                                                                                                       |
+| -------------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `order`        | Yes      | Integer, unique among mountains. Sets the order of the archive; the first three appear on the home page.                                                                                                             |
+| `slug`         | Yes      | Must equal the file name without `.md`. Used in the URL.                                                                                                                                                             |
+| `name`         | Yes      | English name, e.g. `"Mt. Takao"`.                                                                                                                                                                                    |
+| `japaneseName` | Yes      | Japanese name, e.g. `"高尾山"`.                                                                                                                                                                                      |
+| `region`       | Yes      | Shown on the card and page header, e.g. `"Hachioji, Tokyo"`.                                                                                                                                                         |
+| `elevation`    | Yes      | Text, e.g. `"599 m"` or `"1,977 m"`.                                                                                                                                                                                 |
+| `difficulty`   | Yes      | Text. Existing profiles use `Easy`, `Easy to moderate`, `Moderate`, `Moderate to strenuous` and `Strenuous`.                                                                                                         |
+| `bestSeason`   | Yes      | Text, e.g. `"Year-round (best in autumn)"`.                                                                                                                                                                          |
+| `episodes`     | Yes      | Seasons separated by `; `, each `S1`–`S4` then `Ep <n>` (or `Eps <n>`) with an optional range and extra `, Ep <n>` parts, e.g. `"S1 Ep 8–10; S4 Ep 7"` or `"S3 Ep 2, Ep 13"`. Ranges may use an en dash or a hyphen. |
+| `summary`      | Yes      | One sentence for the card and page header.                                                                                                                                                                           |
+| `image`        | Yes      | Photo URL. For Wikimedia Commons use `https://commons.wikimedia.org/wiki/Special:FilePath/<file>?width=1400`.                                                                                                        |
+| `photoSource`  | No       | Link to the photo's source page (for Commons, the `File:` page) for author and licence. Without it the page labels the photo "Illustrative landscape".                                                               |
+
+### Body structure
+
+Mountain profiles follow this layout:
+
+1. A title line: `# Name (Japanese name)`. It must be the first line of the body.
+2. Three quick-fact lines: `**Elevation:**`, `**Location:**` and `**Anime appearances:**`
+   (`**Anime appearance:**` also works). The page hides the title and these lines because the
+   header and fact strip already show the same information from the front matter. Keep them in
+   sync anyway, so the file reads correctly on its own.
+3. The article: what happens on the climb, followed by practical notes for visiting hikers (some
+   profiles use a `**For hikers:**` paragraph).
+4. A `## Sources` heading with a `-` list of links.
+5. The closing disclaimer line used in every profile, in italics with asterisks.
+
+### Example
+
+Trimmed from `src/data/mountains/takao-san.md`:
+
+<!-- prettier-ignore -->
+```markdown
+---
+order: 2
+slug: "takao-san"
+name: "Mt. Takao"
+japaneseName: "高尾山"
+region: "Hachioji, Tokyo"
+elevation: "599 m"
+difficulty: "Easy"
+bestSeason: "Year-round (best in autumn)"
+episodes: "S1 Ep 8–10; S4 Ep 7"
+summary: "Aoi's first proper hike with Hinata, where the pair meet Kokona on the Route 6 descent."
+image: "https://commons.wikimedia.org/wiki/Special:FilePath/<file>.jpg?width=1400"
+photoSource: "https://commons.wikimedia.org/wiki/File:<file>.jpg"
+---
+
+# Mt. Takao (高尾山)
+
+**Elevation:** 599 m
+**Location:** Hachioji, Tokyo
+**Anime appearances:** Season 1, episodes 8–10; *Next Summit*, episode 7
+
+Takao is where Aoi's hiking life really begins. ...
+
+## Sources
+
+- [Official Next Summit episode 7 synopsis](https://yamanosusume-ns.com/story/07.html)
+- [Wikipedia: List of Encouragement of Climb episodes](https://en.wikipedia.org/wiki/List_of_Encouragement_of_Climb_episodes)
+
+*Elevation and general route difficulty are geographic references, not details stated by the anime. Always check official access and conditions.*
+```
+
+Run `npm run validate` after any change (see [Development](#development)).
+
+## Adding or editing a character
+
+Each character is one Markdown file in `src/data/characters/`, using the same front matter format
+as mountains. The slug must equal the file name.
+
+| Field          | Required | Format and use                                                                     |
+| -------------- | -------- | ---------------------------------------------------------------------------------- |
+| `order`        | Yes      | Integer, unique among characters. Sets the card order.                             |
+| `slug`         | Yes      | Must equal the file name without `.md`.                                            |
+| `name`         | Yes      | English name. Its initials are shown when there is no portrait.                    |
+| `japaneseName` | Yes      | Japanese name.                                                                     |
+| `role`         | Yes      | Short tagline shown above the name, e.g. `"The reluctant climber"`.                |
+| `accent`       | Yes      | Card accent colour as `#rrggbb`.                                                   |
+| `image`        | No       | Portrait URL; must start with `https://`. Without it, the card shows the initials. |
+
+The body is a short introduction and must not be empty. Headings in it are dropped, because the
+card already has its own heading.
+
+<!-- prettier-ignore -->
+```markdown
+---
+order: 1
+slug: "aoi-yukimura"
+name: "Aoi Yukimura"
+japaneseName: "雪村あおい"
+role: "The reluctant climber"
+accent: "#6f9bc4"
+image: "https://yamanosusume-ns.com/core_sys/images/main/cont/chara/aoi_stand.png"
+---
+
+Shy and happiest indoors, Aoi starts high school wanting a quiet life of crafts and staying home.
+
+Reconnecting with Hinata changes that. ...
+```
+
+## Supported Markdown
+
+Profile bodies are rendered by a small built-in renderer (`src/utils/markdown.js`), not a full
+Markdown library. It supports:
+
+- Headings `#`, `##` and `###`.
+- Paragraphs separated by blank lines. Lines within a paragraph are joined with spaces; there are
+  no hard line breaks.
+- Bullet lists with `- ` (not nested).
+- Blockquotes with `> `, one per line.
+- Fenced code blocks with ` ``` `.
+- Inline `` `code` ``, `**bold**`, `*italic*` and `[links](https://...)`. Links must start with
+  `http://`, `https://` or `/`, and open in a new tab.
+
+Anything else is not supported: numbered lists and tables merge into one paragraph, an image
+renders as `!` followed by a link, and `_underscore italics_` and `####` headings show as plain
+text. HTML is escaped, not rendered.
+
+## Images and attribution
+
+- **Mountain photos** come from Wikimedia Commons where possible. Set `photoSource` to the
+  Commons file page so the "Photo source & license" link on the mountain page leads to the author
+  and licence.
+- **Episode material** is not embedded. Profiles link to official episode pages and other
+  references in their `## Sources` list instead.
+- **Character art** is hotlinked from the official
+  [_Yama no Susume Next Summit_ website](https://yamanosusume-ns.com/chara/index.html). The
+  Characters page carries the credit and copyright notice. The header avatar is hotlinked from the
+  official series site.
+- If a character image fails to load, the card falls back to the character's initials.
+
+## Development
+
+Requirements:
+
+- Node.js `^22.22.0`, 24, 26, 28 or 30 (from `engines` in `package.json`; CI uses Node 24)
 - npm
 
-## Dependencies
-
-- Runtime: Vue, Vue Router, Quasar, and Quasar Extras
-- Development: Quasar's Vite app tooling, ESLint, Prettier, PostCSS, and their
-  supporting plugins
-
-## Install and run
-
-Install the locked dependencies:
+Install the locked dependencies, then start the dev server:
 
 ```bash
 npm ci
-```
-
-Start the app in development mode:
-
-```bash
 npm run dev
 ```
 
-Other available commands:
+`npm ci` also runs `quasar prepare` (the `postinstall` script). `npm run dev` serves the app with
+hot reload and opens it in a browser.
 
-```bash
-npm run lint
-npm run validate
-npm run format
-npm run build
+| Command            | What it does                                                                       |
+| ------------------ | ---------------------------------------------------------------------------------- |
+| `npm run dev`      | Starts the Quasar dev server.                                                      |
+| `npm run lint`     | Runs ESLint on `src` and `scripts`.                                                |
+| `npm run validate` | Checks every mountain and character profile (below).                               |
+| `npm run build`    | Builds the production app into `dist/spa`.                                         |
+| `npm run format`   | Runs Prettier with `--write` on the repository's JS, Vue, SCSS, HTML, MD and JSON. |
+| `npm test`         | Placeholder; there are no automated tests yet.                                     |
+
+`npm run validate` runs `scripts/validate-content.mjs`. It parses every profile with the same
+code the site uses and checks the front matter format, required fields, the `episodes` pattern,
+the character `accent` and `image` formats, that each slug matches its file name, and that slugs
+and `order` values are unique. It exists because profiles are parsed in the browser: a broken
+profile still builds successfully, and the deployed site then fails to load.
+
+Profile files (`src/data/**/*.md`) are listed in `.prettierignore`, so `npm run format` leaves
+them alone. Prettier would otherwise treat their front matter as YAML and rewrite the strings
+with single quotes, which breaks JSON parsing, and change `*italic*` to `_italic_`, which the
+renderer does not support.
+
+## CI and deployment
+
+### Workflows
+
+- **CI** (`.github/workflows/ci.yml`) runs on pushes to any branch other than `master` and
+  `dependabot/**`, on pull requests and on manual runs. It installs with `npm ci`, then runs
+  lint, content validation and a build on Node 24. A newer push to the same branch cancels the
+  older run.
+- **Deploy to GitHub Pages** (`.github/workflows/deploy.yml`) runs on pushes to `master` and on
+  manual runs. It runs the same checks and build, so a failing check stops the deploy, then
+  uploads `dist/spa` and publishes it. A manual run from another branch is checked but only
+  `master` is deployed. Deploys queue: a newer one waits for the current one instead of
+  cancelling it.
+
+### GitHub Pages setup
+
+One-time setup:
+
+1. In the repository, open **Settings → Pages**.
+2. Set the build and deployment source to **GitHub Actions**.
+3. Push to `master`, or run **Deploy to GitHub Pages** from the **Actions** tab.
+
+When the build runs in GitHub Actions for a project page, `quasar.config.js` sets the asset base
+path to `/<repository-name>/`. Local builds use `/`.
+
+### Other static hosts
+
+Run `npm ci` and `npm run build`, then publish the contents of `dist/spa` at the root of the
+site. The app uses hash routing (`#/mountains/...`), so no rewrite rules are needed.
+
+### Dependency updates
+
+Dependabot (`.github/dependabot.yml`) checks weekly for version updates in two ecosystems:
+
+- **npm** (the root `package.json` and `package-lock.json`): minor and patch updates are grouped
+  into one pull request; each major update gets its own pull request.
+- **GitHub Actions** (the actions used in `.github/workflows`): all updates are grouped into one
+  pull request.
+
+Each ecosystem has at most 5 version-update pull requests open at a time. CI checks each one once,
+through its pull request (see [Workflows](#workflows)). Merge a Dependabot pull request only when
+CI passes.
+
+## Project structure
+
+```text
+.github/
+  dependabot.yml         Weekly npm and GitHub Actions update pull requests
+  workflows/ci.yml       Lint, validate and build on branch pushes and pull requests
+  workflows/deploy.yml   Same checks, then deploy master to GitHub Pages
+public/                  Favicons and web manifest, copied as-is
+scripts/
+  validate-content.mjs   Profile checks for npm run validate
+src/
+  components/            MountainCard, CharacterCard, ActionButton
+  css/                   Global styles and Quasar variables
+  data/
+    front-matter.js      Shared front matter parser and required-field check
+    mountains/           One .md profile per mountain, plus parse.js and index.js
+    characters/          One .md profile per character, plus parse.js and index.js
+  layouts/MainLayout.vue Header, navigation and page transitions
+  pages/                 Home, mountain archive, mountain page, characters, 404
+  router/                Routes and scroll/transition handling
+  utils/markdown.js      Markdown renderer for profile bodies
+quasar.config.js         Build settings: hash routing, GitHub Pages base path
 ```
 
-`npm run validate` checks every mountain and character profile: front matter,
-required fields, episode references, unique slugs and order values, and that
-each slug matches its file name. Profiles are parsed in the browser, so
-`npm run build` alone does not catch a broken profile.
-
-## Continuous integration
-
-The **CI** workflow (`.github/workflows/ci.yml`) runs lint, content validation
-and a production build on every push to a branch other than `master` and on
-every pull request. Pushes to `master` run the same checks in the deploy
-workflow before publishing, so a failing check stops the deploy.
-
-## Deploy to GitHub Pages
-
-The production build is a static single-page app in `dist/spa`. The deploy
-workflow (`.github/workflows/deploy.yml`) runs lint, content validation and a
-build, then deploys the app to GitHub Pages when changes are pushed to `master`.
-
-To enable deployment:
-
-1. In the GitHub repository, open **Settings → Pages**.
-2. Set the build and deployment source to **GitHub Actions**.
-3. Push or merge a change to `master`, or run the **Deploy to GitHub Pages**
-   workflow manually from the **Actions** tab.
-
-The workflow configures the asset base path for this repository's Pages URL.
-For other static hosts, use `npm ci` followed by `npm run build`, and publish
-the contents of `dist/spa`. Since the app uses hash-based routing, static hosts
-do not need additional route-rewrite rules.
-
 For Quasar configuration details, see
-[Configuring quasar.config.js](https://v2.quasar.dev/quasar-cli-vite/quasar-config-js).
+[Configuring quasar.config.js](https://v2.quasar.dev/quasar-cli-vite/quasar-config-file).

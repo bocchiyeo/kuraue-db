@@ -2,11 +2,13 @@ name: CI
 
 # Checks every push to a branch other than master, and every pull request.
 # Pushes to master are checked by the "Deploy to GitHub Pages" workflow,
-# which runs the same steps before publishing.
+# which runs the same steps before publishing. Dependabot branches are checked
+# through their pull requests only, so each update is checked once.
 on:
   push:
     branches-ignore:
       - master
+      - 'dependabot/**'
   pull_request:
   workflow_dispatch:
 
