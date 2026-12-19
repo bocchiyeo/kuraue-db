@@ -6,7 +6,7 @@
         <h1>Meet the climbers</h1>
         <p class="lede">
           The friends behind every summit in the archive, from first nervous steps to big alpine
-          days.
+          days. Pick a climber to read their story.
         </p>
       </div>
 
@@ -20,20 +20,13 @@
         />
       </div>
 
-      <p class="art-credit">
-        Character art:
-        <a href="https://yamanosusume-ns.com/chara/index.html" target="_blank" rel="noreferrer"
-          >official <em>Yama no Susume Next Summit</em> website</a
-        >, used for fan reference. Copyright
-        <span lang="ja"
-          >©しろ／アース・スター エンターテイメント／『ヤマノススメ Next Summit』製作委員会</span
-        >.
-      </p>
+      <CharacterArtCredit class="art-credit" />
     </div>
   </q-page>
 </template>
 
 <script setup>
+import CharacterArtCredit from '../components/CharacterArtCredit.vue'
 import CharacterCard from '../components/CharacterCard.vue'
 import characters from '../data/characters'
 </script>
@@ -79,32 +72,41 @@ import characters from '../data/characters'
   line-height: 1.7;
 }
 
+/* Flex rather than grid so a short last row sits centred under the others */
 .characters-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 22px;
+  --columns: 5;
+  --gap: 22px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--gap);
+}
+
+.characters-grid > * {
+  flex: 0 0 calc((100% - (var(--columns) - 1) * var(--gap) - 1px) / var(--columns));
+  min-width: 0;
 }
 
 .art-credit {
   margin: 28px 0 0;
-  color: #7c887f;
-  font-size: 0.72rem;
-  line-height: 1.6;
 }
 
-.art-credit a {
-  color: inherit;
-  text-underline-offset: 3px;
+@media (max-width: 1000px) {
+  .characters-grid {
+    --columns: 3;
+  }
 }
 
 @media (max-width: 760px) {
   .page-content {
     padding: 32px 20px 56px;
   }
+}
 
+@media (max-width: 600px) {
   .characters-grid {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 18px;
+    --columns: 2;
+    --gap: 14px;
   }
 }
 </style>

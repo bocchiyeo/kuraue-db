@@ -6,20 +6,24 @@
           <div class="row items-center no-wrap">
             <q-img
               src="https://www.yamanosusume.com/img/character/hinata/thum_hinata_01.jpg"
-              style="width: 3.2rem; height: 3.2rem; border-radius: 50%;"
+              style="width: 3.2rem; height: 3.2rem; border-radius: 50%"
               fit="cover"
               no-spinner
               fetchpriority="high"
             />
-            <q-toolbar-title shrink class="q-ml-sm brand-title">
-              KuraueDB
-            </q-toolbar-title>
+            <q-toolbar-title shrink class="q-ml-sm brand-title"> KuraueDB </q-toolbar-title>
           </div>
         </ActionButton>
 
         <q-space />
 
-        <ActionButton variant="nav" label="Home" to="/" class="nav-link" :class="{ 'is-current': route.path === '/' }" />
+        <ActionButton
+          variant="nav"
+          label="Home"
+          to="/"
+          class="nav-link"
+          :class="{ 'is-current': route.path === '/' }"
+        />
         <ActionButton
           variant="nav"
           label="Mountains"
@@ -32,7 +36,7 @@
           label="Characters"
           to="/characters"
           class="nav-link"
-          :class="{ 'is-current': route.path === '/characters' }"
+          :class="{ 'is-current': route.path.startsWith('/characters') }"
         />
       </q-toolbar>
     </q-header>

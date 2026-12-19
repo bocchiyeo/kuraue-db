@@ -1,258 +1,189 @@
 <template>
-  <article
+  <router-link
+    :to="`/characters/${character.slug}`"
     class="character-card"
-    :class="{ 'has-portrait': showPortrait }"
     :style="{ '--accent': character.accent }"
   >
-    <div v-if="showPortrait" class="portrait">
-      <img
-        class="portrait-image"
-        :class="{ 'is-loaded': imageLoaded }"
-        :src="character.image"
-        alt=""
-        width="760"
-        height="1630"
-        loading="lazy"
-        decoding="async"
-        @load="imageLoaded = true"
-        @error="imageFailed = true"
-      />
+    <span class="card-portrait">
+      <span class="card-art">
+        <CharacterPortrait :character="character" />
+      </span>
+    </span>
+    <div class="card-caption">
+      <h2 class="card-name">{{ character.name }}</h2>
+      <span class="card-japanese" lang="ja">{{ character.japaneseName }}</span>
+      <span class="card-role">{{ character.role }}</span>
     </div>
-
-    <div class="card-body">
-      <header class="card-header">
-        <span v-if="!showPortrait" class="avatar monogram" aria-hidden="true">{{ initials }}</span>
-
-        <div class="identity">
-          <p class="role">{{ character.role }}</p>
-          <h2>{{ character.name }}</h2>
-          <p class="japanese-name" lang="ja">{{ character.japaneseName }}</p>
-        </div>
-      </header>
-
-      <div class="intro" v-html="introHtml" />
-    </div>
-  </article>
+  </router-link>
 </template>
 
 <script setup>
-import { computed, ref } from 'vue'
-import { renderMarkdown } from '../utils/markdown'
+// Characters listing entry: the official full-body art with the character's name,
+// Japanese name and role underneath, linking to the character's page.
+import CharacterPortrait from './CharacterPortrait.vue'
 
-const props = defineProps({
+defineProps({
   character: {
     type: Object,
     required: true,
   },
 })
-
-const imageLoaded = ref(false)
-// Hotlinked art can disappear; fall back to the monogram rather than an empty panel.
-const imageFailed = ref(false)
-const showPortrait = computed(() => Boolean(props.character.image) && !imageFailed.value)
-
-const initials = computed(() =>
-  props.character.name
-    .split(/\s+/)
-    .map((part) => part[0])
-    .join('')
-    .slice(0, 2),
-)
-
-// Intros sit under the card's h2, so Markdown headings are dropped to keep the outline intact.
-const introHtml = computed(() =>
-  renderMarkdown(props.character.content, { keepLine: (line) => !/^#{1,6}\s/.test(line) }),
-)
 </script>
 
 <style scoped>
+/* A column so cards in the same row stretch to equal height (the caption grows) */
 .character-card {
   display: flex;
-  height: 100%;
+  flex-direction: column;
   overflow: hidden;
   border: 1px solid rgba(40, 79, 59, 0.1);
-  border-top: 4px solid var(--accent);
   border-radius: 22px;
   background: #fbfaf7;
   box-shadow: 0 12px 34px rgba(35, 56, 42, 0.07);
+  color: inherit;
+  text-decoration: none;
   transition:
     transform 0.24s ease,
-    box-shadow 0.24s ease;
+    box-shadow 0.24s ease,
+    border-color 0.24s ease;
 }
 
-.character-card:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 20px 42px rgba(35, 56, 42, 0.12);
+.character-card:hover,
+.character-card:focus-visible {
+  transform: translateY(-5px);
+  border-color: rgba(40, 79, 59, 0.24);
+  box-shadow: 0 20px 42px rgba(35, 56, 42, 0.13);
 }
 
-.card-body {
-  display: flex;
-  min-width: 0;
-  flex: 1;
-  flex-direction: column;
+.character-card:focus-visible {
+  outline: 3px solid #63876d;
+  outline-offset: 4px;
 }
 
-/* Portrait panel: the official full-body art stands on a soft accent wash */
-.portrait {
+/* The official full-body art on a soft accent wash */
+.card-portrait {
   position: relative;
-  display: flex;
-  width: 38%;
-  max-width: 220px;
-  flex: 0 0 auto;
-  align-items: flex-end;
-  justify-content: center;
+  display: block;
+  aspect-ratio: 5 / 8;
   overflow: hidden;
-  /* Headroom above the figure: short cards are only as tall as the art, so
-     without this the hover lift pushes the top of the head out of the panel. */
-  padding-top: 24px;
   background: linear-gradient(180deg, #f4f1ea 0%, #e9efe6 100%);
 }
 
-.portrait-image {
-  display: block;
-  width: auto;
-  /* Leaves room for the 1.02 hover scale so the sides aren't clipped either */
-  max-width: 96%;
+/* The art box is centred with equal room above and below. That margin is what
+   keeps the hover scale (from the centre) from pushing the art out of the panel. */
+.card-art {
+  position: absolute;
+  top: 6%;
+  right: 4%;
+  bottom: 6%;
+  left: 4%;
+  transform-origin: center;
+  transition: transform 0.6s var(--ease-out-soft);
+}
+
+.card-art > .portrait-image {
+  width: 100%;
   height: 100%;
-  max-height: 400px;
-  min-height: 300px;
   object-fit: contain;
-  object-position: center bottom;
-  opacity: 0;
-  transform: translateY(10px);
-  transform-origin: center bottom;
-  transition:
-    opacity 0.5s ease,
-    transform 0.6s var(--ease-out-soft);
+  object-position: center;
 }
 
-.portrait-image.is-loaded {
-  opacity: 1;
-  transform: none;
+.card-art > .portrait-fallback {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 52%;
+  font-size: clamp(1.4rem, 4vw, 2.2rem);
+  transform: translate(-50%, -50%);
 }
 
-.character-card:hover .portrait-image.is-loaded {
-  transform: translateY(-4px) scale(1.02);
+.character-card:hover .card-art,
+.character-card:focus-visible .card-art {
+  transform: scale(1.03);
 }
 
-.card-header {
+.card-caption {
   display: flex;
-  align-items: center;
-  gap: 16px;
-  padding: 24px 24px 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+  padding: 14px 16px 16px;
+  border-top: 3px solid var(--accent, #284f3b);
 }
 
-.avatar {
-  display: grid;
-  width: 64px;
-  height: 64px;
-  flex: 0 0 auto;
-  place-items: center;
-  border-radius: 50%;
-}
-
-.monogram {
-  background: #eef2ec;
-  box-shadow: inset 0 0 0 2px var(--accent);
+.card-name {
+  margin: 0;
   color: #284f3b;
-  font-size: 1.25rem;
+  font-size: 1.05rem;
   font-weight: 750;
-  letter-spacing: 0.02em;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
 }
 
-.identity {
-  min-width: 0;
+.card-japanese {
+  margin-top: 2px;
+  color: #666f68;
+  font-size: 0.78rem;
 }
 
-.role {
-  margin: 0 0 4px;
-  color: #65806c;
-  font-size: 0.68rem;
+.card-role {
+  margin-top: 8px;
+  color: #4c6655;
+  font-size: 0.66rem;
   font-weight: 700;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.12em;
+  line-height: 1.45;
   text-transform: uppercase;
 }
 
-.identity h2 {
-  margin: 0;
-  color: #284f3b;
-  font-size: 1.4rem;
-  font-weight: 750;
-  letter-spacing: -0.025em;
-  line-height: 1.2;
-}
-
-.japanese-name {
-  margin: 3px 0 0;
-  color: #88928a;
-  font-size: 0.82rem;
-}
-
-.intro {
-  flex: 1;
-  padding: 18px 24px 4px;
-  color: #4c5b51;
-  font-size: 0.92rem;
-  line-height: 1.75;
-}
-
-.intro :deep(p) {
-  margin: 0 0 0.9rem;
-}
-
-/* Accent tints. Kept in @supports so the minifier can't merge away the plain
-   fallbacks above, which older Safari (no color-mix) relies on. */
 @supports (color: color-mix(in srgb, red, red)) {
-  .monogram {
-    background: color-mix(in srgb, var(--accent) 18%, #fff);
-    box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--accent) 45%, transparent);
-    color: color-mix(in srgb, var(--accent) 70%, #1f3d2e);
-  }
-
-  .role {
-    color: color-mix(in srgb, var(--accent) 65%, #284f3b);
-  }
-
-  .portrait {
+  .card-portrait {
     background: linear-gradient(
       180deg,
       color-mix(in srgb, var(--accent) 10%, #fbfaf7) 0%,
-      color-mix(in srgb, var(--accent) 24%, #fbfaf7) 100%
+      color-mix(in srgb, var(--accent) 26%, #fbfaf7) 100%
     );
+  }
+
+  .character-card:hover,
+  .character-card:focus-visible {
+    border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+  }
+
+  /* 45% accent on deep green keeps every character's role above 4.5:1 */
+  .card-role {
+    color: color-mix(in srgb, var(--accent) 45%, #1f3d2e);
   }
 }
 
-/* Phones: portrait becomes an upper-body banner above the text */
-@media (max-width: 520px) {
-  .character-card.has-portrait {
-    flex-direction: column;
+/* Safari 14 (in the build targets) has no aspect-ratio. The art is absolutely
+   positioned, so a spacer gives the portrait panel its 5:8 height. */
+@supports not (aspect-ratio: 1) {
+  .card-portrait::before {
+    content: '';
+    display: block;
+    padding-top: 160%;
   }
 
-  .portrait {
-    width: 100%;
-    max-width: none;
-    height: 230px;
-    align-items: flex-start;
-    padding-top: 0;
+  .card-art > .portrait-fallback {
+    width: 88px;
+    height: 88px;
+  }
+}
+
+@media (max-width: 600px) {
+  .card-caption {
+    padding: 12px 12px 14px;
   }
 
-  .portrait-image {
-    width: 62%;
-    max-width: 240px;
-    height: auto;
-    min-height: 0;
-    max-height: none;
-    object-fit: cover;
-    object-position: center top;
-    margin-top: 14px;
+  .card-name {
+    font-size: 0.95rem;
   }
+}
 
-  .card-header {
-    padding: 20px 18px 0;
-  }
-
-  .intro {
-    padding-inline: 18px;
+@media (prefers-reduced-motion: reduce) {
+  .character-card,
+  .card-art {
+    transition: none;
   }
 }
 </style>

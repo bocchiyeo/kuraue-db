@@ -2,31 +2,38 @@
   <q-page class="home-page">
     <section class="hero" aria-labelledby="home-title">
       <div class="hero-content">
-        <p class="eyebrow reveal" style="--i: 0"><q-icon name="landscape" size="16px" /> Yama no Susume</p>
+        <p class="eyebrow reveal" style="--i: 0">
+          <q-icon name="landscape" size="16px" /> Yama no Susume
+        </p>
         <h1 id="home-title" class="reveal" style="--i: 1">Welcome to<br />KuraueDB</h1>
         <p class="hero-description reveal" style="--i: 2">
-          Discover the mountains Hinata and her friends climbed
+          Discover the mountains Hinata and her friends climbed, and meet the friends behind every
+          summit.
         </p>
         <div class="hero-actions reveal" style="--i: 3">
           <router-link class="hero-link hero-link-primary" to="/mountains">
-            Browse the archive
-            <q-icon name="north_east" size="17px" />
+            Explore the mountains
+            <q-icon name="north_east" size="17px" aria-hidden="true" />
           </router-link>
-          <router-link class="hero-link" :to="{ path: '/', hash: '#featured-mountains' }">
-            Find your first trail
-            <q-icon name="south" size="17px" />
+          <router-link class="hero-link" to="/characters">
+            Meet the characters
+            <q-icon name="north_east" size="17px" aria-hidden="true" />
           </router-link>
         </div>
       </div>
       <p class="hero-caption reveal" style="--i: 5">A fan-made mountain guide</p>
     </section>
 
-    <section id="featured-mountains" class="featured-section" aria-labelledby="featured-title">
+    <section class="home-section featured-section" aria-labelledby="featured-title">
       <div class="section-heading">
         <div>
-          <p class="eyebrow dark">The archive · {{ mountains.length }} mountains</p>
+          <p class="eyebrow dark">From the archive</p>
           <h2 id="featured-title">A few places to begin</h2>
         </div>
+        <router-link class="section-link" to="/mountains">
+          All {{ mountains.length }} mountains
+          <q-icon name="arrow_forward" size="17px" aria-hidden="true" />
+        </router-link>
       </div>
 
       <div class="mountains-grid">
@@ -39,20 +46,36 @@
           :style="{ '--i': index + 4 }"
         />
       </div>
+    </section>
 
-      <div class="archive-cta">
-        <p>Want to see more? Explore all {{ mountains.length }} mountains in the archive.</p>
-        <router-link class="archive-button" to="/mountains">
-          Browse all mountains
-          <q-icon name="north_east" size="17px" />
+    <section class="home-section characters-section" aria-labelledby="characters-title">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">The climbers · {{ characters.length }} friends</p>
+          <h2 id="characters-title">Meet the characters</h2>
+        </div>
+        <router-link class="section-link section-link-light" to="/characters">
+          All characters
+          <q-icon name="arrow_forward" size="17px" aria-hidden="true" />
         </router-link>
       </div>
+
+      <ul class="characters-row" aria-label="Characters">
+        <li v-for="(character, index) in characters" :key="character.slug">
+          <HomeCharacterCard class="reveal" :character="character" :style="{ '--i': index + 1 }" />
+        </li>
+      </ul>
+
+      <CharacterArtCredit class="art-credit" />
     </section>
   </q-page>
 </template>
 
 <script setup>
+import CharacterArtCredit from '../components/CharacterArtCredit.vue'
+import HomeCharacterCard from '../components/HomeCharacterCard.vue'
 import MountainCard from '../components/MountainCard.vue'
+import characters from '../data/characters'
 import mountains from '../data/mountains'
 
 const featuredMountains = mountains.slice(0, 3)
@@ -68,7 +91,12 @@ const featuredMountains = mountains.slice(0, 3)
   padding: 80px max(7vw, calc((100vw - 1200px) / 2));
   background-color: #283b30;
   background-image:
-    linear-gradient(90deg, rgba(16, 29, 21, 0.82) 0%, rgba(16, 29, 21, 0.56) 47%, rgba(16, 29, 21, 0.08) 100%),
+    linear-gradient(
+      90deg,
+      rgba(16, 29, 21, 0.82) 0%,
+      rgba(16, 29, 21, 0.56) 47%,
+      rgba(16, 29, 21, 0.08) 100%
+    ),
     linear-gradient(0deg, rgba(16, 29, 21, 0.34), transparent 45%),
     url('https://images.alphacoders.com/761/761908.jpg');
   background-position: center;
@@ -130,7 +158,10 @@ const featuredMountains = mountains.slice(0, 3)
   border: 1px solid rgba(255, 255, 255, 0.66);
   border-radius: 999px;
   color: #fff;
-  transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
+  transition:
+    background 0.2s ease,
+    color 0.2s ease,
+    transform 0.2s ease;
 }
 
 .hero-link-primary {
@@ -161,18 +192,34 @@ const featuredMountains = mountains.slice(0, 3)
   letter-spacing: 0.04em;
 }
 
-.featured-section {
+.home-section {
   padding: 84px max(7vw, calc((100vw - 1200px) / 2)) 100px;
+}
+
+.featured-section {
   background: linear-gradient(180deg, #f4efe8 0%, #eef2ef 100%);
 }
 
+.characters-section {
+  padding-bottom: 72px;
+  background: linear-gradient(180deg, #284f3b 0%, #1f3d2e 100%);
+  color: #fff;
+}
+
 .section-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px 24px;
   margin-bottom: 30px;
 }
 
 .eyebrow.dark {
-  margin-bottom: 10px;
   color: #65806c;
+}
+
+.section-heading .eyebrow {
+  margin-bottom: 10px;
 }
 
 .section-heading h2 {
@@ -183,6 +230,59 @@ const featuredMountains = mountains.slice(0, 3)
   line-height: 1.1;
 }
 
+.characters-section .section-heading h2 {
+  color: #fbfaf7;
+}
+
+/* One quiet "see all" link per section; the cards are the main way in */
+.section-link {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 16px;
+  border: 1px solid rgba(40, 79, 59, 0.3);
+  border-radius: 999px;
+  color: #284f3b;
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.section-link:hover,
+.section-link:focus-visible {
+  transform: translateY(-2px);
+  border-color: #284f3b;
+  background: #284f3b;
+  color: #fff;
+}
+
+.section-link:focus-visible {
+  outline: 3px solid #63876d;
+  outline-offset: 3px;
+}
+
+.section-link-light {
+  border-color: rgba(255, 255, 255, 0.5);
+  color: #fff;
+}
+
+.section-link-light:hover,
+.section-link-light:focus-visible {
+  border-color: #e6d39e;
+  background: #e6d39e;
+  color: #284f3b;
+}
+
+.section-link-light:focus-visible {
+  outline-color: #e6d39e;
+}
+
 .mountains-grid {
   display: grid;
   max-width: 1200px;
@@ -191,52 +291,50 @@ const featuredMountains = mountains.slice(0, 3)
   gap: 24px;
 }
 
-.archive-cta {
+.characters-row {
   display: flex;
-  max-width: 1200px;
-  align-items: center;
+  flex-wrap: wrap;
   justify-content: space-between;
-  gap: 24px;
-  margin: 36px auto 0;
-  padding: 24px 28px;
-  border: 1px solid rgba(40, 79, 59, 0.12);
-  border-radius: 18px;
-  background: rgba(255, 255, 255, 0.58);
-}
-
-.archive-cta p {
   margin: 0;
-  color: #3f5949;
-  font-size: 0.95rem;
-  line-height: 1.6;
+  padding: 4px 0 0;
+  gap: 28px 12px;
+  list-style: none;
 }
 
-.archive-button {
-  display: inline-flex;
-  flex: 0 0 auto;
-  align-items: center;
-  gap: 10px;
-  padding: 13px 18px;
-  border: 1px solid #284f3b;
-  border-radius: 999px;
-  background: #284f3b;
+.characters-row > li {
+  display: flex;
+}
+
+/* The credit component styles itself for light pages; lighten it on the dark band */
+.characters-section .art-credit {
+  max-width: 760px;
+  margin: 28px 0 0;
+  color: rgba(255, 255, 255, 0.66);
+}
+
+.characters-section .art-credit :deep(a:hover) {
   color: #fff;
-  font-size: 0.88rem;
-  font-weight: 700;
-  text-decoration: none;
-  transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
 }
 
-.archive-button:hover,
-.archive-button:focus-visible {
-  transform: translateY(-2px);
-  border-color: #426e50;
-  background: #426e50;
+.characters-section .art-credit :deep(a:focus-visible) {
+  outline: 2px solid #e6d39e;
+  outline-offset: 2px;
+  border-radius: 2px;
 }
 
 @media (max-width: 900px) {
   .mountains-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* Narrower screens: the avatars wrap into centred rows */
+  .characters-row {
+    justify-content: center;
+    gap: 22px 12px;
+  }
+
+  .characters-section .art-credit {
+    margin-top: 18px;
   }
 }
 
@@ -273,16 +371,22 @@ const featuredMountains = mountains.slice(0, 3)
     font-size: 0.64rem;
   }
 
-  .featured-section {
+  .home-section {
     padding: 64px 18px 76px;
   }
 
-  .archive-cta {
+  .characters-section {
+    padding-bottom: 60px;
+  }
+
+  .section-heading {
     align-items: flex-start;
     flex-direction: column;
-    gap: 16px;
-    margin-top: 28px;
-    padding: 20px;
+    margin-bottom: 24px;
+  }
+
+  .characters-row {
+    gap: 22px 10px;
   }
 
   .mountains-grid {
@@ -293,7 +397,7 @@ const featuredMountains = mountains.slice(0, 3)
 
 @media (prefers-reduced-motion: reduce) {
   .hero-link,
-  .archive-button {
+  .section-link {
     transition: none;
   }
 }

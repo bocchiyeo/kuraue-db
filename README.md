@@ -25,16 +25,22 @@ holders; character art is linked from the official sites (see
 
 ## Features
 
-- **Home** (`#/`): introduction and the first three mountains by `order`, with a link to the
-  full archive.
+- **Home** (`#/`): a hero with two actions, _Explore the mountains_ and _Meet the characters_;
+  the first three mountains by `order` with a link to the full archive; and a light _Meet the
+  characters_ teaser: a round head-and-shoulders crop of each character's official art with
+  their name, linking to that character's page, plus a link to the Characters page and the art
+  credit.
 - **Mountain archive** (`#/mountains`): every profile as a card. A search box matches the name,
   Japanese name, region, episodes and summary; a season filter narrows to Season 1, 2, 3 or
   _Next Summit_.
 - **Mountain pages** (`#/mountains/<slug>`): photo header with name, Japanese name, summary,
   region and photo credit; a fact strip (elevation, difficulty, best season, episodes); then the
   article and its sources. An unknown slug shows a "Trail not found" message.
-- **Characters** (`#/characters`): a card for each main character with official art, role,
-  Japanese name and a short introduction.
+- **Characters** (`#/characters`): the full listing. Each card shows the character's official
+  full-body art with their name, Japanese name and role underneath, and links to their page.
+- **Character pages** (`#/characters/<slug>`): full-body portrait with name, Japanese name, role
+  and introduction, plus links to the previous and next character by `order`. An unknown slug
+  shows a "Climber not found" message.
 
 ## Content scope
 
@@ -134,20 +140,21 @@ Run `npm run validate` after any change (see [Development](#development)).
 ## Adding or editing a character
 
 Each character is one Markdown file in `src/data/characters/`, using the same front matter format
-as mountains. The slug must equal the file name.
+as mountains. The slug must equal the file name: `src/data/characters/aoi-yukimura.md` is served
+at `#/characters/aoi-yukimura`.
 
-| Field          | Required | Format and use                                                                     |
-| -------------- | -------- | ---------------------------------------------------------------------------------- |
-| `order`        | Yes      | Integer, unique among characters. Sets the card order.                             |
-| `slug`         | Yes      | Must equal the file name without `.md`.                                            |
-| `name`         | Yes      | English name. Its initials are shown when there is no portrait.                    |
-| `japaneseName` | Yes      | Japanese name.                                                                     |
-| `role`         | Yes      | Short tagline shown above the name, e.g. `"The reluctant climber"`.                |
-| `accent`       | Yes      | Card accent colour as `#rrggbb`.                                                   |
-| `image`        | No       | Portrait URL; must start with `https://`. Without it, the card shows the initials. |
+| Field          | Required | Format and use                                                                              |
+| -------------- | -------- | ------------------------------------------------------------------------------------------- |
+| `order`        | Yes      | Integer, unique among characters. Sets the grid order and previous/next links.              |
+| `slug`         | Yes      | Must equal the file name without `.md`. Used in the URL.                                    |
+| `name`         | Yes      | English name. Its initials are shown when there is no portrait.                             |
+| `japaneseName` | Yes      | Japanese name, shown on the listing card and character page.                                |
+| `role`         | Yes      | Short tagline shown on the listing card and character page, e.g. `"The reluctant climber"`. |
+| `accent`       | Yes      | Accent colour as `#rrggbb`, used to tint the portrait background.                           |
+| `image`        | No       | Portrait URL; must start with `https://`. Without it, the initials are shown instead.       |
 
-The body is a short introduction and must not be empty. Headings in it are dropped, because the
-card already has its own heading.
+The body is a short introduction, shown on the character page, and must not be empty. Headings in
+it are dropped, because the page already has its own heading.
 
 <!-- prettier-ignore -->
 ```markdown
@@ -193,9 +200,10 @@ text. HTML is escaped, not rendered.
   references in their `## Sources` list instead.
 - **Character art** is hotlinked from the official
   [_Yama no Susume Next Summit_ website](https://yamanosusume-ns.com/chara/index.html). The
-  Characters page carries the credit and copyright notice. The header avatar is hotlinked from the
-  official series site.
-- If a character image fails to load, the card falls back to the character's initials.
+  homepage, the Characters page and each character page carry the credit and copyright notice
+  (`src/components/CharacterArtCredit.vue`). The header avatar is hotlinked from the official
+  series site.
+- If a character image fails to load, the portrait falls back to the character's initials.
 
 ## Development
 
@@ -288,14 +296,15 @@ public/                  Favicons and web manifest, copied as-is
 scripts/
   validate-content.mjs   Profile checks for npm run validate
 src/
-  components/            MountainCard, CharacterCard, ActionButton
+  components/            MountainCard, CharacterCard (listing card), HomeCharacterCard,
+                         CharacterPortrait, CharacterArtCredit, ActionButton
   css/                   Global styles and Quasar variables
   data/
     front-matter.js      Shared front matter parser and required-field check
     mountains/           One .md profile per mountain, plus parse.js and index.js
     characters/          One .md profile per character, plus parse.js and index.js
   layouts/MainLayout.vue Header, navigation and page transitions
-  pages/                 Home, mountain archive, mountain page, characters, 404
+  pages/                 Home, mountain archive, mountain page, characters, character page, 404
   router/                Routes and scroll/transition handling
   utils/markdown.js      Markdown renderer for profile bodies
 quasar.config.js         Build settings: hash routing, GitHub Pages base path
