@@ -1,0 +1,77 @@
+# AGENTS.md
+
+Instructions for AI coding agents working in **KuraueDB** (`kuraue-db`).
+
+## Project Overview & Layout
+
+KuraueDB is a static single-page app built with **Quasar 2** and **Vue 3**, deployed to GitHub Pages using hash routing (`vueRouterMode: 'hash'` in `quasar.config.js`, with `publicPath` set to `/<repo>/` in GitHub Actions and `/` locally).
+
+Key files and directories:
+
+- `src/data/front-matter.js` — Shared front matter parser and required-field checks.
+- `src/data/mountains/` — One `.md` profile per mountain (auto-loaded by `index.js`), plus `parse.js`.
+- `src/data/characters/` — One `.md` profile per character (auto-loaded by `index.js`), plus `parse.js`.
+- `src/utils/markdown.js` — Minimal built-in Markdown renderer for profile bodies.
+- `scripts/validate-content.mjs` — Node CLI validator (`npm run validate`) that imports `parse.js` directly to check all profiles before deploy.
+- `src/pages/` — `IndexPage.vue`, `MountainsPage.vue`, `MountainPage.vue`, `CharactersPage.vue`, `CharacterPage.vue`, `ErrorNotFound.vue`.
+- `src/components/` — Shared UI components (`MountainCard`, `CharacterCard`, `HomeCharacterCard`, `CharacterPortrait`, `CharacterArtCredit`, `ActionButton`).
+- `src/layouts/MainLayout.vue`, `src/router/`, `src/css/` — App shell, hash routes/transitions, global SCSS (`app.scss`, `quasar.variables.scss`).
+
+Keep `src/data/*/parse.js` and `src/data/front-matter.js` free of Vite-only APIs (such as `import.meta.glob`) so `scripts/validate-content.mjs` can run them directly in Node.
+
+## Content & Formatting Invariants
+
+### Profile Front Matter (JSON-per-line, NOT YAML)
+
+Profile files in `src/data/mountains/*.md` and `src/data/characters/*.md` use a custom front matter block between two `---` lines:
+
+- Each line is `key: <JSON value>` — **not YAML**.
+- String values must be double-quoted JSON strings (escape internal `"` as `\"`).
+- `order` is a bare integer (e.g., `order: 2`), not quoted.
+- One field per line; no blank lines or comments inside front matter.
+- `slug` must match the filename without `.md`.
+- Both `slug` and `order` must be unique within each collection.
+- Mountain `episodes` must match `S[1-4] Ep(s) <n>` with optional ranges (`–` or `-`) and `, Ep(s) <n>` parts, separated by `; ` (e.g., `"S1 Ep 8–10; S4 Ep 7"`).
+- Character `accent` must be `#rrggbb`, optional `image` must start with `https://`, and the body introduction must be non-empty.
+
+### Never Run Prettier on Profile Markdown
+
+- **Do not format `src/data/**/*.md` with Prettier.** They are intentionally listed in `.prettierignore`.
+- Prettier treats front matter as YAML and rewrites double quotes to single quotes (breaking `JSON.parse`), and converts `*italic*` to `_italic_`, which `src/utils/markdown.js` does not support.
+
+### Restricted Markdown Subset (`src/utils/markdown.js`)
+
+Profile bodies are rendered by a small custom renderer, not a full Markdown parser:
+
+- **Supported:** `#`, `##`, `###` headings; paragraphs separated by blank lines (lines within a paragraph join with spaces; no hard line breaks); flat `- ` bullet lists; `> ` blockquotes; fenced ` ``` ` code blocks; inline `` `code` ``, `**bold**`, `*italic*`, and `[text](url)` links starting with `http://`, `https://`, or `/`.
+- **Unsupported (do not use):** nested lists, numbered lists, tables, `_underscore italics_`, `####` headings, Markdown images (`![...](...)`), and raw HTML (all text is HTML-escaped).
+
+### Mountain Profile Body Header Sync
+
+Every mountain profile body starts with:
+
+1. `# Name (Japanese name)` on line 1.
+2. Quick-fact lines: `**Elevation:**`, `**Location:**`, and `**Anime appearances:**` (`**Anime appearance:**` also works).
+
+`MountainPage.vue` strips line 1 (`# ...`) and those three quick-fact lines at render time because the hero and fact strip render the front matter fields. **Always keep these body header lines in sync with the front matter** so the raw file remains accurate standalone. Preserve the `## Sources` link list and closing italic disclaimer line.
+
+## UI, Mobile & Browser Guardrails
+
+- **Prevent iOS Safari input auto-zoom:** Keep `<input>` and `<select>` form controls at `font-size: 16px` or larger on mobile (see `src/pages/MountainsPage.vue`), because iOS Safari auto-zooms into fields under `16px` on focus.
+- **Keep pinch-zoom enabled:** Do not add `maximum-scale=1` or `user-scalable=no` to the viewport `<meta>` tag in `index.html`.
+- **Safari 14 compatibility:** `quasar.config.js` targets `safari14`. Avoid relying solely on CSS features missing in Safari 14 (such as `aspect-ratio` and `color-mix()`) without fallbacks or `@supports` guards (follow the patterns in `CharacterCard.vue`, `CharacterPortrait.vue`, `HomeCharacterCard.vue`, and `CharacterPage.vue`).
+- **Motion:** Maintain `@media (prefers-reduced-motion: reduce)` support in `src/css/app.scss`, and keep `.reveal` using `animation-fill-mode: backwards` (not `both`) so hover transforms still work after reveal animations finish.
+
+## Commands & Verification
+
+Requires Node `^22.22.0`, `^24.11.0`, `^26`, `^28`, or `^30` (CI runs Node 24).
+
+- **Local preview:** `npm run dev` (or `npx quasar dev -p 9123` to use a fixed port).
+- **Format non-profile files:** `npm run format` (respects `.gitignore` and `.prettierignore`).
+- **Before committing / CI checks:** Run all three checks (matching `.github/workflows/ci.yml` and `.github/workflows/deploy.yml`):
+
+```bash
+npm run lint && npm run validate && npm run build
+```
+
+Always run `npm run validate` after editing profiles: profiles are parsed in the browser at runtime, so `npm run build` alone will succeed even when a profile is broken.
