@@ -10,6 +10,7 @@ import { readdir, readFile } from 'node:fs/promises'
 import { basename, join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseCharacterProfile } from '../src/data/characters/parse.js'
+import { findDuplicateJsonKeys, validateClimbs } from '../src/data/climbs/validate.js'
 import { parseMountainProfile } from '../src/data/mountains/parse.js'
 
 const root = fileURLToPath(new URL('..', import.meta.url))
@@ -19,8 +20,10 @@ const collections = [
   { label: 'character', dir: 'src/data/characters', parse: parseCharacterProfile },
 ]
 
+const collectionSlugs = new Map()
 const errors = []
 let checked = 0
+let profileParseFailed = false
 
 for (const { label, dir, parse } of collections) {
   const files = (await readdir(join(root, dir))).filter((name) => name.endsWith('.md')).sort()
@@ -39,6 +42,7 @@ for (const { label, dir, parse } of collections) {
     try {
       profile = parse(await readFile(join(root, dir, name), 'utf8'), path)
     } catch (error) {
+      profileParseFailed = true
       errors.push(error.message)
       continue
     }
@@ -64,6 +68,36 @@ for (const { label, dir, parse } of collections) {
     slugs.set(profile.slug, path)
     orders.set(profile.order, path)
   }
+
+  collectionSlugs.set(label, slugs)
+}
+
+let climbsRaw
+let climbsData
+let climbsParsed = false
+
+try {
+  climbsRaw = await readFile(join(root, 'src/data/climbs.json'), 'utf8')
+  climbsData = JSON.parse(climbsRaw)
+  climbsParsed = true
+} catch (error) {
+  errors.push(`src/data/climbs.json: failed to read or parse JSON (${error.message})`)
+}
+
+if (climbsParsed) {
+  for (const key of findDuplicateJsonKeys(climbsRaw)) {
+    errors.push(`src/data/climbs.json: duplicate mountain key "${key}"`)
+  }
+
+  if (!profileParseFailed) {
+    errors.push(
+      ...validateClimbs(
+        climbsData,
+        collectionSlugs.get('mountain')?.keys() || [],
+        collectionSlugs.get('character')?.keys() || [],
+      ),
+    )
+  }
 }
 
 if (errors.length) {
@@ -72,4 +106,6 @@ if (errors.length) {
   process.exit(1)
 }
 
-console.log(`Content validation passed: ${checked} profiles checked.`)
+console.log(
+  `Content validation passed: ${checked} profiles and ${Object.keys(climbsData).length} climb mappings checked.`,
+)

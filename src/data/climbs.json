@@ -1,0 +1,31 @@
+{
+  "tenran-zan": ["aoi-yukimura", "hinata-kuraue", "kaede-saito", "kokona-aoba"],
+  "takao-san": ["aoi-yukimura", "hinata-kuraue", "kokona-aoba"],
+  "mitsutoge-yama": ["aoi-yukimura", "hinata-kuraue", "kaede-saito", "kokona-aoba"],
+  "fuji-san": ["aoi-yukimura", "hinata-kuraue", "kaede-saito", "kokona-aoba", "honoka-kurosaki"],
+  "tonosu-yama": ["aoi-yukimura", "hinata-kuraue"],
+  "kuruma-yama": ["aoi-yukimura", "hinata-kuraue"],
+  "tanigawa-dake": [
+    "aoi-yukimura",
+    "hinata-kuraue",
+    "kaede-saito",
+    "kokona-aoba",
+    "honoka-kurosaki"
+  ],
+  "tsukuba-san": ["aoi-yukimura", "hinata-kuraue"],
+  "tenkaku-san": ["aoi-yukimura", "kokona-aoba"],
+  "otaka-yama": ["aoi-yukimura", "kokona-aoba"],
+  "kanhasshu-miharashidai": ["aoi-yukimura", "hinata-kuraue"],
+  "jizo-dake-akagi": ["hinata-kuraue", "kokona-aoba"],
+  "mizugaki-yama": ["aoi-yukimura", "hinata-kuraue", "kaede-saito", "kokona-aoba"],
+  "kinpu-san": ["aoi-yukimura", "hinata-kuraue", "kaede-saito", "kokona-aoba"],
+  "atago-yama-tokyo": ["aoi-yukimura", "hinata-kuraue"],
+  "buko-san": ["aoi-yukimura", "hinata-kuraue"],
+  "hiwada-yama": ["aoi-yukimura", "hinata-kuraue", "kokona-aoba"],
+  "mitake-san": ["aoi-yukimura", "hinata-kuraue", "kokona-aoba", "honoka-kurosaki"],
+  "hinode-yama": ["aoi-yukimura", "hinata-kuraue", "kokona-aoba", "honoka-kurosaki"],
+  "choshichiro-yama": ["aoi-yukimura", "hinata-kuraue", "honoka-kurosaki"],
+  "ohira-yama": ["aoi-yukimura", "hinata-kuraue"],
+  "nabewari-yama": ["aoi-yukimura", "hinata-kuraue", "kokona-aoba"],
+  "kumotori-yama": ["aoi-yukimura", "hinata-kuraue", "kokona-aoba", "honoka-kurosaki"]
+}
