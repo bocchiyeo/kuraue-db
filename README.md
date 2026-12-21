@@ -17,6 +17,7 @@ holders; character art is linked from the official sites (see
 - [Content scope](#content-scope)
 - [Adding or editing a mountain](#adding-or-editing-a-mountain)
 - [Adding or editing a character](#adding-or-editing-a-character)
+- [Linking characters and mountains](#linking-characters-and-mountains)
 - [Supported Markdown](#supported-markdown)
 - [Images and attribution](#images-and-attribution)
 - [Development](#development)
@@ -34,13 +35,15 @@ holders; character art is linked from the official sites (see
   Japanese name, region, episodes and summary; a season filter narrows to Season 1, 2, 3 or
   _Next Summit_.
 - **Mountain pages** (`#/mountains/<slug>`): photo header with name, Japanese name, summary,
-  region and photo credit; a fact strip (elevation, difficulty, best season, episodes); then the
-  article and its sources. An unknown slug shows a "Trail not found" message.
+  region and photo credit; a fact strip (elevation, difficulty, best season, episodes); a _Climbed
+  by_ strip linking to each character who climbed it; the article and its sources; links to the
+  previous and next mountain by `order`; and the character art credit below. An unknown slug shows
+  a "Trail not found" message.
 - **Characters** (`#/characters`): the full listing. Each card shows the character's official
   full-body art with their name, Japanese name and role underneath, and links to their page.
 - **Character pages** (`#/characters/<slug>`): full-body portrait with name, Japanese name, role
-  and introduction, plus links to the previous and next character by `order`. An unknown slug
-  shows a "Climber not found" message.
+  and introduction, a _Mountains climbed_ log linking to each mountain they climbed, and links to
+  the previous and next character by `order`. An unknown slug shows a "Climber not found" message.
 
 ## Content scope
 
@@ -71,7 +74,7 @@ The front matter sits between two `---` lines. It is not YAML: each line is `key
 
 | Field          | Required | Format and use                                                                                                                                                                                                       |
 | -------------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `order`        | Yes      | Integer, unique among mountains. Sets the order of the archive; the first three appear on the home page.                                                                                                             |
+| `order`        | Yes      | Integer, unique among mountains. Sets archive order, previous/next links, and the first three shown on the home page.                                                                                                |
 | `slug`         | Yes      | Must equal the file name without `.md`. Used in the URL.                                                                                                                                                             |
 | `name`         | Yes      | English name, e.g. `"Mt. Takao"`.                                                                                                                                                                                    |
 | `japaneseName` | Yes      | Japanese name, e.g. `"高尾山"`.                                                                                                                                                                                      |
@@ -173,6 +176,29 @@ Shy and happiest indoors, Aoi starts high school wanting a quiet life of crafts 
 Reconnecting with Hinata changes that. ...
 ```
 
+## Linking characters and mountains
+
+Relationships between mountains and characters live in `src/data/climbs.json` rather than inside
+the Markdown profiles. It maps each mountain slug to an array of profiled character slugs:
+
+```json
+{
+  "tenran-zan": ["aoi-yukimura", "hinata-kuraue", "kaede-saito", "kokona-aoba"]
+}
+```
+
+The app derives both directions from this single file (`src/data/climbs/index.js`), sorting climbers
+by character `order` and mountains by archive `order`. Import it explicitly as
+`../data/climbs/index.js`, because a bare `../data/climbs` resolves to `climbs.json` in Vite.
+
+`npm run validate` enforces strict coverage and referential integrity:
+
+- Every mountain profile must have a non-empty entry in `src/data/climbs.json`.
+- Every mountain key and character slug must match an existing profile (unprofiled supporting
+  characters are not listed).
+- Duplicate character slugs within a mountain entry are rejected.
+- A character may have zero mountains; their page hides the _Mountains climbed_ section cleanly.
+
 ## Supported Markdown
 
 Profile bodies are rendered by a small built-in renderer (`src/utils/markdown.js`), not a full
@@ -200,9 +226,9 @@ text. HTML is escaped, not rendered.
   references in their `## Sources` list instead.
 - **Character art** is hotlinked from the official
   [_Yama no Susume Next Summit_ website](https://yamanosusume-ns.com/chara/index.html). The
-  homepage, the Characters page and each character page carry the credit and copyright notice
-  (`src/components/CharacterArtCredit.vue`). The header avatar is hotlinked from the official
-  series site.
+  homepage, the Characters page, each character page and mountain pages showing climber avatars
+  carry the credit and copyright notice (`src/components/CharacterArtCredit.vue`). The header
+  avatar is hotlinked from the official series site.
 - If a character image fails to load, the portrait falls back to the character's initials.
 
 ## Development
@@ -233,8 +259,9 @@ hot reload and opens it in a browser.
 
 `npm run validate` runs `scripts/validate-content.mjs`. It parses every profile with the same
 code the site uses and checks the front matter format, required fields, the `episodes` pattern,
-the character `accent` and `image` formats, that each slug matches its file name, and that slugs
-and `order` values are unique. It exists because profiles are parsed in the browser: a broken
+the character `accent` and `image` formats, that each slug matches its file name, that slugs and
+`order` values are unique, and that `src/data/climbs.json` covers every mountain with valid,
+non-duplicate character slugs. It exists because profiles are parsed in the browser: a broken
 profile still builds successfully, and the deployed site then fails to load.
 
 Profile files (`src/data/**/*.md`) are listed in `.prettierignore`, so `npm run format` leaves
@@ -296,11 +323,14 @@ public/                  Favicons and web manifest, copied as-is
 scripts/
   validate-content.mjs   Profile checks for npm run validate
 src/
-  components/            MountainCard, CharacterCard (listing card), HomeCharacterCard,
-                         CharacterPortrait, CharacterArtCredit, ActionButton
+  components/            MountainCard, CompactMountainCard, CharacterCard (listing card),
+                         HomeCharacterCard, ClimberChip, CharacterPortrait, CharacterArtCredit,
+                         ActionButton
   css/                   Global styles and Quasar variables
   data/
     front-matter.js      Shared front matter parser and required-field check
+    climbs.json          Mountain slug -> profiled character slugs relation map
+    climbs/              Pure validation/indexing helpers (validate.js) and runtime index.js
     mountains/           One .md profile per mountain, plus parse.js and index.js
     characters/          One .md profile per character, plus parse.js and index.js
   layouts/MainLayout.vue Header, navigation and page transitions

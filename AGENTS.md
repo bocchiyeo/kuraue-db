@@ -9,15 +9,17 @@ KuraueDB is a static single-page app built with **Quasar 2** and **Vue 3**, depl
 Key files and directories:
 
 - `src/data/front-matter.js` — Shared front matter parser and required-field checks.
+- `src/data/climbs.json` — Normalized mountain-to-climbers relation map (source of truth for cross-references).
+- `src/data/climbs/` — `validate.js` (pure validator and bidirectional indexer) and `index.js` (`getClimbersForMountain`, `getMountainsForCharacter`). Import as `../data/climbs/index.js` — bare `../data/climbs` resolves to `climbs.json` in Vite.
 - `src/data/mountains/` — One `.md` profile per mountain (auto-loaded by `index.js`), plus `parse.js`.
 - `src/data/characters/` — One `.md` profile per character (auto-loaded by `index.js`), plus `parse.js`.
 - `src/utils/markdown.js` — Minimal built-in Markdown renderer for profile bodies.
-- `scripts/validate-content.mjs` — Node CLI validator (`npm run validate`) that imports `parse.js` directly to check all profiles before deploy.
+- `scripts/validate-content.mjs` — Node CLI validator (`npm run validate`) that imports `parse.js` and `climbs/validate.js` directly to check all profiles and climb mappings before deploy.
 - `src/pages/` — `IndexPage.vue`, `MountainsPage.vue`, `MountainPage.vue`, `CharactersPage.vue`, `CharacterPage.vue`, `ErrorNotFound.vue`.
-- `src/components/` — Shared UI components (`MountainCard`, `CharacterCard`, `HomeCharacterCard`, `CharacterPortrait`, `CharacterArtCredit`, `ActionButton`).
+- `src/components/` — Shared UI components (`MountainCard`, `CompactMountainCard`, `CharacterCard`, `HomeCharacterCard`, `ClimberChip`, `CharacterPortrait`, `CharacterArtCredit`, `ActionButton`).
 - `src/layouts/MainLayout.vue`, `src/router/`, `src/css/` — App shell, hash routes/transitions, global SCSS (`app.scss`, `quasar.variables.scss`).
 
-Keep `src/data/*/parse.js` and `src/data/front-matter.js` free of Vite-only APIs (such as `import.meta.glob`) so `scripts/validate-content.mjs` can run them directly in Node.
+Keep `src/data/*/parse.js`, `src/data/climbs/validate.js`, and `src/data/front-matter.js` free of Vite-only APIs (such as `import.meta.glob`) so `scripts/validate-content.mjs` can run them directly in Node.
 
 ## Content & Formatting Invariants
 
@@ -33,6 +35,13 @@ Profile files in `src/data/mountains/*.md` and `src/data/characters/*.md` use a 
 - Both `slug` and `order` must be unique within each collection.
 - Mountain `episodes` must match `S[1-4] Ep(s) <n>` with optional ranges (`–` or `-`) and `, Ep(s) <n>` parts, separated by `; ` (e.g., `"S1 Ep 8–10; S4 Ep 7"`).
 - Character `accent` must be `#rrggbb`, optional `image` must start with `https://`, and the body introduction must be non-empty.
+
+### Climb Cross-References (`src/data/climbs.json`)
+
+- Maps each mountain slug to a non-empty array of profiled character slugs (do not put unprofiled supporting characters in `climbs.json`).
+- Strict mountain coverage: every mountain profile in `src/data/mountains/*.md` must have an entry in `src/data/climbs.json`. Characters with zero mountains are allowed.
+- No duplicate character slugs per mountain entry.
+- Both directions are derived at runtime by `src/data/climbs/index.js`, sorted by canonical `order`, and verified by `npm run validate`.
 
 ### Never Run Prettier on Profile Markdown
 
