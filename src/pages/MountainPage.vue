@@ -52,6 +52,25 @@
           </div>
         </section>
 
+        <section
+          v-if="climbers.length"
+          class="climbers-band reveal"
+          style="--i: 4"
+          aria-labelledby="climbers-heading"
+        >
+          <div class="climbers-header">
+            <h2 id="climbers-heading" class="eyebrow dark">Climbed by</h2>
+            <span class="climbers-count">
+              {{ climbers.length }} {{ climbers.length === 1 ? 'climber' : 'climbers' }}
+            </span>
+          </div>
+          <ul class="climbers-list">
+            <li v-for="climber in climbers" :key="climber.slug">
+              <ClimberChip :character="climber" />
+            </li>
+          </ul>
+        </section>
+
         <article class="article-panel reveal" style="--i: 5">
           <div class="article-heading">
             <p class="eyebrow dark">The story behind the climb</p>
@@ -63,6 +82,36 @@
             Back to all mountains
           </router-link>
         </article>
+
+        <nav
+          v-if="previous || next"
+          class="sibling-nav reveal"
+          style="--i: 6"
+          aria-label="Other mountains"
+        >
+          <router-link
+            v-if="previous"
+            class="sibling-link previous"
+            :to="`/mountains/${previous.slug}`"
+          >
+            <q-icon name="west" size="18px" aria-hidden="true" />
+            <span class="sibling-text">
+              <span class="sibling-label">Previous</span>
+              <span class="sibling-name">{{ previous.name }}</span>
+              <span class="sibling-meta">{{ previous.elevation }}</span>
+            </span>
+          </router-link>
+          <router-link v-if="next" class="sibling-link next" :to="`/mountains/${next.slug}`">
+            <span class="sibling-text">
+              <span class="sibling-label">Next</span>
+              <span class="sibling-name">{{ next.name }}</span>
+              <span class="sibling-meta">{{ next.elevation }}</span>
+            </span>
+            <q-icon name="east" size="18px" aria-hidden="true" />
+          </router-link>
+        </nav>
+
+        <CharacterArtCredit v-if="climbers.length" class="art-credit reveal" style="--i: 7" />
       </main>
     </template>
   </q-page>
@@ -72,15 +121,24 @@
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 import ActionButton from '../components/ActionButton.vue'
+import CharacterArtCredit from '../components/CharacterArtCredit.vue'
+import ClimberChip from '../components/ClimberChip.vue'
+import { getClimbersForMountain } from '../data/climbs/index.js'
 import mountains from '../data/mountains'
 import { renderMarkdown } from '../utils/markdown'
 
 const route = useRoute()
 
-const mountain = computed(() => {
-  const slug = route.params.slug
-  return mountains.find((entry) => entry.slug === slug) || null
-})
+// mountains is already sorted by `order`, so neighbours in the array are the
+// previous and next peaks.
+const index = computed(() => mountains.findIndex((entry) => entry.slug === route.params.slug))
+const mountain = computed(() => mountains[index.value] || null)
+const previous = computed(() => (index.value > 0 ? mountains[index.value - 1] : null))
+const next = computed(() =>
+  index.value >= 0 && index.value < mountains.length - 1 ? mountains[index.value + 1] : null,
+)
+
+const climbers = computed(() => (mountain.value ? getClimbersForMountain(mountain.value.slug) : []))
 
 // The profile title and quick-fact lines are already shown in the hero and fact strip.
 const keepProfileLine = (line, index) => {
@@ -261,6 +319,49 @@ const renderedHtml = computed(() =>
   font-size: 0.78rem;
 }
 
+.climbers-band {
+  max-width: 820px;
+  margin: 0 auto 24px;
+  padding: 20px clamp(20px, 4vw, 32px) 22px;
+  border: 1px solid rgba(40, 79, 59, 0.1);
+  border-radius: 20px;
+  background: #fbfaf7;
+  box-shadow: 0 10px 28px rgba(35, 56, 42, 0.06);
+}
+
+.climbers-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.climbers-band .eyebrow.dark {
+  color: #4c6655;
+}
+
+.climbers-count {
+  color: #526459;
+  font-size: 0.76rem;
+  font-weight: 600;
+}
+
+.climbers-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.art-credit {
+  max-width: 820px;
+  margin: 22px auto 0;
+}
+
 .article-panel {
   max-width: 820px;
   margin: 0 auto;
@@ -387,6 +488,81 @@ const renderedHtml = computed(() =>
 
 .back-link:hover {
   color: var(--forest-deep);
+}
+
+.sibling-nav {
+  display: grid;
+  max-width: 820px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin: 24px auto 0;
+}
+
+.sibling-link {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px solid rgba(40, 79, 59, 0.12);
+  border-left: 4px solid var(--forest);
+  border-radius: 14px;
+  background: #fbfaf7;
+  box-shadow: 0 8px 22px rgba(35, 56, 42, 0.06);
+  color: var(--forest);
+  text-decoration: none;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.sibling-link:hover,
+.sibling-link:focus-visible {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 26px rgba(35, 56, 42, 0.1);
+}
+
+.sibling-link:focus-visible {
+  outline: 3px solid #63876d;
+  outline-offset: 4px;
+}
+
+.sibling-link.next {
+  grid-column: 2;
+  justify-content: flex-end;
+  border-right: 4px solid var(--forest);
+  border-left-width: 1px;
+  border-left-color: rgba(40, 79, 59, 0.12);
+  text-align: right;
+}
+
+.sibling-text {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.sibling-label {
+  color: #526459;
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.sibling-name {
+  color: var(--forest-deep);
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1.3;
+  overflow-wrap: break-word;
+}
+
+.sibling-meta {
+  color: #526459;
+  font-size: 0.74rem;
+  line-height: 1.3;
 }
 
 .not-found {
@@ -524,6 +700,12 @@ const renderedHtml = computed(() =>
     font-size: 0.68rem;
   }
 
+  .climbers-band {
+    margin-bottom: 18px;
+    padding: 18px 18px 20px;
+    border-radius: 16px;
+  }
+
   .article-panel {
     padding: 26px 20px 22px;
     border-radius: 18px;
@@ -533,5 +715,29 @@ const renderedHtml = computed(() =>
     font-size: 0.92rem;
   }
 
+  .sibling-nav {
+    gap: 10px;
+    margin-top: 18px;
+  }
+
+  .sibling-link {
+    gap: 8px;
+    padding: 12px;
+  }
+
+  .sibling-name {
+    font-size: 0.86rem;
+  }
+
+  .sibling-meta {
+    font-size: 0.72rem;
+  }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sibling-link {
+    transition: none;
+  }
 }
 </style>
