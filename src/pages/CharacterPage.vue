@@ -34,53 +34,117 @@
 
         <div class="profile-body">
           <div class="intro reveal" style="--i: 4" v-html="introHtml" />
-
-          <nav
-            v-if="previous || next"
-            class="sibling-nav reveal"
-            style="--i: 5"
-            aria-label="Other characters"
-          >
-            <router-link
-              v-if="previous"
-              class="sibling-link previous"
-              :to="`/characters/${previous.slug}`"
-              :style="{ '--sibling-accent': previous.accent }"
-            >
-              <q-icon name="west" size="18px" aria-hidden="true" />
-              <span class="sibling-text">
-                <span class="sibling-label">Previous</span>
-                <span class="sibling-name">{{ previous.name }}</span>
-              </span>
-            </router-link>
-            <router-link
-              v-if="next"
-              class="sibling-link next"
-              :to="`/characters/${next.slug}`"
-              :style="{ '--sibling-accent': next.accent }"
-            >
-              <span class="sibling-text">
-                <span class="sibling-label">Next</span>
-                <span class="sibling-name">{{ next.name }}</span>
-              </span>
-              <q-icon name="east" size="18px" aria-hidden="true" />
-            </router-link>
-          </nav>
-
-          <CharacterArtCredit class="art-credit reveal" style="--i: 6" />
         </div>
       </div>
+
+      <section
+        v-if="climbedMountains.length"
+        class="climbed-section reveal"
+        style="--i: 5"
+        aria-labelledby="climbed-mountains-heading"
+      >
+        <div class="climbed-header">
+          <div>
+            <p class="eyebrow climbed-eyebrow">Climbing log</p>
+            <h2 id="climbed-mountains-heading">Mountains climbed</h2>
+          </div>
+          <p class="climbed-count">
+            {{ climbedMountains.length }} of {{ mountains.length }}
+            {{ mountains.length === 1 ? 'peak' : 'peaks' }}
+          </p>
+        </div>
+
+        <div ref="gridWrapEl" class="climbed-grid-wrap" :class="{ 'is-collapsing': isCollapsing }">
+          <ul id="climbed-mountains-list" ref="gridEl" class="climbed-grid">
+            <li
+              v-for="(mountain, itemIndex) in visibleMountains"
+              :key="mountain.slug"
+              class="climbed-item"
+              :class="{ 'is-extra': itemIndex >= INITIAL_MOUNTAIN_LIMIT }"
+              :style="
+                itemIndex >= INITIAL_MOUNTAIN_LIMIT
+                  ? { '--extra-i': itemIndex - INITIAL_MOUNTAIN_LIMIT }
+                  : undefined
+              "
+            >
+              <CompactMountainCard :mountain="mountain" />
+            </li>
+          </ul>
+        </div>
+
+        <div v-if="hasMoreMountains" class="climbed-toggle-wrap">
+          <button
+            type="button"
+            class="climbed-toggle"
+            :aria-expanded="isExpanded"
+            aria-controls="climbed-mountains-list"
+            @click="toggleMountains"
+          >
+            <span v-if="isExpanded">Show fewer</span>
+            <span v-else>
+              Show {{ hiddenMountainCount }} more
+              {{ hiddenMountainCount === 1 ? 'peak' : 'peaks' }}
+            </span>
+            <q-icon
+              name="expand_more"
+              size="18px"
+              class="toggle-icon"
+              :class="{ 'is-expanded': isExpanded }"
+              aria-hidden="true"
+            />
+          </button>
+        </div>
+      </section>
+
+      <footer class="profile-footer">
+        <nav
+          v-if="previous || next"
+          class="sibling-nav reveal"
+          style="--i: 6"
+          aria-label="Other characters"
+        >
+          <router-link
+            v-if="previous"
+            class="sibling-link previous"
+            :to="`/characters/${previous.slug}`"
+            :style="{ '--sibling-accent': previous.accent }"
+          >
+            <q-icon name="west" size="18px" aria-hidden="true" />
+            <span class="sibling-text">
+              <span class="sibling-label">Previous</span>
+              <span class="sibling-name">{{ previous.name }}</span>
+            </span>
+          </router-link>
+          <router-link
+            v-if="next"
+            class="sibling-link next"
+            :to="`/characters/${next.slug}`"
+            :style="{ '--sibling-accent': next.accent }"
+          >
+            <span class="sibling-text">
+              <span class="sibling-label">Next</span>
+              <span class="sibling-name">{{ next.name }}</span>
+            </span>
+            <q-icon name="east" size="18px" aria-hidden="true" />
+          </router-link>
+        </nav>
+
+        <CharacterArtCredit class="art-credit reveal" style="--i: 7" />
+      </footer>
     </div>
   </q-page>
 </template>
 
 <script setup>
-import { computed } from 'vue'
+import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import ActionButton from '../components/ActionButton.vue'
 import CharacterArtCredit from '../components/CharacterArtCredit.vue'
 import CharacterPortrait from '../components/CharacterPortrait.vue'
+import CompactMountainCard from '../components/CompactMountainCard.vue'
 import characters from '../data/characters'
+import { getMountainsForCharacter } from '../data/climbs/index.js'
+import mountains from '../data/mountains'
 import { renderMarkdown } from '../utils/markdown'
 
 const route = useRoute()
@@ -93,6 +157,161 @@ const previous = computed(() => (index.value > 0 ? characters[index.value - 1] :
 const next = computed(() =>
   index.value >= 0 && index.value < characters.length - 1 ? characters[index.value + 1] : null,
 )
+const climbedMountains = computed(() =>
+  character.value ? getMountainsForCharacter(character.value.slug) : [],
+)
+
+const INITIAL_MOUNTAIN_LIMIT = 6
+const EXPAND_DURATION_MS = 420
+const COLLAPSE_DURATION_MS = 340
+
+const gridWrapEl = ref(null)
+const gridEl = ref(null)
+const isExpanded = ref(false)
+const renderAllMountains = ref(false)
+const isCollapsing = ref(false)
+
+let transitionToken = 0
+let cleanupActiveTransition = null
+
+function clearActiveTransition() {
+  if (cleanupActiveTransition) {
+    cleanupActiveTransition()
+    cleanupActiveTransition = null
+  }
+}
+
+function resetExpansion() {
+  transitionToken += 1
+  clearActiveTransition()
+  isExpanded.value = false
+  renderAllMountains.value = false
+  isCollapsing.value = false
+  if (gridWrapEl.value) {
+    gridWrapEl.value.style.height = ''
+    gridWrapEl.value.style.overflow = ''
+  }
+}
+
+watch(() => route.params.slug, resetExpansion)
+onBeforeUnmount(() => {
+  transitionToken += 1
+  clearActiveTransition()
+})
+
+const hasMoreMountains = computed(() => climbedMountains.value.length > INITIAL_MOUNTAIN_LIMIT)
+const hiddenMountainCount = computed(() =>
+  Math.max(0, climbedMountains.value.length - INITIAL_MOUNTAIN_LIMIT),
+)
+const visibleMountains = computed(() =>
+  renderAllMountains.value
+    ? climbedMountains.value
+    : climbedMountains.value.slice(0, INITIAL_MOUNTAIN_LIMIT),
+)
+
+function prefersReducedMotion() {
+  return (
+    typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  )
+}
+
+function animateWrapHeight(wrap, fromHeight, toHeight, durationMs, token, onComplete) {
+  wrap.style.overflow = 'hidden'
+  wrap.style.height = `${fromHeight}px`
+  // Force layout so the browser commits the starting height before transitioning.
+  void wrap.offsetHeight
+  wrap.style.height = `${toHeight}px`
+
+  let finished = false
+  const finish = () => {
+    if (finished) return
+    finished = true
+    cleanupActiveTransition = null
+    wrap.removeEventListener('transitionend', handleEnd)
+    clearTimeout(fallbackTimer)
+    if (token !== transitionToken) return
+    wrap.style.height = ''
+    wrap.style.overflow = ''
+    onComplete?.()
+  }
+
+  const handleEnd = (event) => {
+    if (event.target === wrap && event.propertyName === 'height') {
+      finish()
+    }
+  }
+
+  wrap.addEventListener('transitionend', handleEnd)
+  const fallbackTimer = setTimeout(finish, durationMs + 120)
+
+  cleanupActiveTransition = () => {
+    finished = true
+    wrap.removeEventListener('transitionend', handleEnd)
+    clearTimeout(fallbackTimer)
+  }
+}
+
+async function toggleMountains() {
+  transitionToken += 1
+  const token = transitionToken
+  clearActiveTransition()
+
+  const wrap = gridWrapEl.value
+  const grid = gridEl.value
+  const nextExpanded = !isExpanded.value
+
+  if (!wrap || !grid || prefersReducedMotion()) {
+    isExpanded.value = nextExpanded
+    renderAllMountains.value = nextExpanded
+    isCollapsing.value = false
+    if (wrap) {
+      wrap.style.height = ''
+      wrap.style.overflow = ''
+    }
+    return
+  }
+
+  const startHeight = wrap.getBoundingClientRect().height
+
+  if (nextExpanded) {
+    isCollapsing.value = false
+    isExpanded.value = true
+    renderAllMountains.value = true
+    wrap.style.overflow = 'hidden'
+    wrap.style.height = `${startHeight}px`
+
+    await nextTick()
+    if (token !== transitionToken || !gridWrapEl.value) return
+
+    // Measure grid height + wrap padding directly: WebKit omits padding-bottom from
+    // scrollHeight on overflowing containers, and animated child translateY offsets
+    // would otherwise skew scrollHeight.
+    const wrapStyle = getComputedStyle(wrap)
+    const paddingTop = parseFloat(wrapStyle.paddingTop) || 0
+    const paddingBottom = parseFloat(wrapStyle.paddingBottom) || 0
+    const endHeight = grid.getBoundingClientRect().height + paddingTop + paddingBottom
+    animateWrapHeight(wrap, startHeight, endHeight, EXPAND_DURATION_MS, token)
+  } else {
+    const visibleItems = Array.from(grid.children).slice(0, INITIAL_MOUNTAIN_LIMIT)
+    if (!visibleItems.length) {
+      resetExpansion()
+      return
+    }
+
+    const wrapRect = wrap.getBoundingClientRect()
+    const paddingBottom = parseFloat(getComputedStyle(wrap).paddingBottom) || 0
+    const maxBottom = Math.max(...visibleItems.map((el) => el.getBoundingClientRect().bottom))
+    const endHeight = Math.max(0, maxBottom - wrapRect.top + paddingBottom)
+
+    isExpanded.value = false
+    isCollapsing.value = true
+
+    animateWrapHeight(wrap, startHeight, endHeight, COLLAPSE_DURATION_MS, token, () => {
+      renderAllMountains.value = false
+      isCollapsing.value = false
+    })
+  }
+}
 
 // Intros sit under the page's h1, so Markdown headings are dropped to keep the outline intact.
 const introHtml = computed(() =>
@@ -251,14 +470,152 @@ const introHtml = computed(() =>
   text-underline-offset: 3px;
 }
 
+.climbed-section {
+  margin-top: 48px;
+  padding-top: 36px;
+  border-top: 1px solid var(--line);
+}
+
+.climbed-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px 24px;
+  margin-bottom: 22px;
+}
+
+.climbed-eyebrow {
+  margin-bottom: 8px;
+  color: #4c6655;
+}
+
+.climbed-header h2 {
+  margin: 0;
+  color: var(--forest-deep);
+  font-size: clamp(1.5rem, 3vw, 2.1rem);
+  font-weight: 750;
+  letter-spacing: -0.04em;
+  line-height: 1.1;
+}
+
+.climbed-count {
+  margin: 0;
+  color: #526459;
+  font-size: 0.85rem;
+  font-weight: 650;
+}
+
+/* Slight padding + negative margin keeps card shadows unclipped while height animates */
+.climbed-grid-wrap {
+  margin: -10px -8px -14px;
+  padding: 10px 8px 14px;
+  transition: height 0.42s var(--ease-out-soft);
+}
+
+.climbed-grid-wrap.is-collapsing {
+  transition-duration: 0.34s;
+}
+
+@keyframes climbed-card-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.climbed-item.is-extra {
+  /* backwards (not both): release transform once done so card hover lifts still work */
+  animation: climbed-card-in 0.36s var(--ease-out-soft) backwards;
+  animation-delay: calc(min(var(--extra-i, 0), 8) * 32ms);
+}
+
+.climbed-grid-wrap.is-collapsing .climbed-item.is-extra {
+  animation: none;
+  opacity: 0;
+  transform: translateY(-4px);
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease;
+}
+
+.climbed-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.climbed-grid > li {
+  min-width: 0;
+}
+
+.climbed-toggle-wrap {
+  display: flex;
+  justify-content: center;
+  margin-top: 20px;
+}
+
+.climbed-toggle {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 20px;
+  border: 1px solid rgba(40, 79, 59, 0.28);
+  border-radius: 999px;
+  background: #fbfaf7;
+  color: var(--forest);
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  line-height: inherit;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.climbed-toggle:hover,
+.climbed-toggle:focus-visible {
+  transform: translateY(-2px);
+  border-color: var(--forest);
+  background: var(--forest);
+  color: #fff;
+}
+
+.climbed-toggle:focus-visible {
+  outline: 3px solid #63876d;
+  outline-offset: 3px;
+}
+
+.toggle-icon {
+  transition: transform 0.28s var(--ease-out-soft);
+}
+
+.toggle-icon.is-expanded {
+  transform: rotate(180deg);
+}
+
+.profile-footer {
+  margin-top: 40px;
+  padding-top: 26px;
+  border-top: 1px solid var(--line);
+}
+
 .sibling-nav {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 14px;
-  max-width: 620px;
-  margin-top: 22px;
-  padding-top: 22px;
-  border-top: 1px solid var(--line);
 }
 
 .sibling-link {
@@ -317,7 +674,7 @@ const introHtml = computed(() =>
 }
 
 .art-credit {
-  max-width: 620px;
+  max-width: 720px;
   margin: 26px 0 0;
 }
 
@@ -358,8 +715,9 @@ const introHtml = computed(() =>
 /* Accent tints. Kept in @supports so the minifier can't merge away the plain
    fallbacks above, which older Safari (no color-mix) relies on. */
 @supports (color: color-mix(in srgb, red, red)) {
-  .role {
-    /* 45% accent on deep green keeps every character's role above 4.5:1 */
+  .role,
+  .climbed-eyebrow {
+    /* 45% accent on deep green keeps every character's role and eyebrow above 4.5:1 */
     color: color-mix(in srgb, var(--accent) 45%, #1f3d2e);
   }
 
@@ -380,6 +738,12 @@ const introHtml = computed(() =>
   }
 }
 
+@media (max-width: 960px) {
+  .climbed-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 @media (max-width: 860px) {
   .profile {
     padding-inline: 24px;
@@ -396,14 +760,6 @@ const introHtml = computed(() =>
 
   .portrait-panel > .portrait-image {
     height: min(60vh, 520px);
-  }
-
-  .sibling-nav {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .sibling-link.next {
-    grid-column: auto;
   }
 }
 
@@ -443,6 +799,21 @@ const introHtml = computed(() =>
     font-size: 0.95rem;
   }
 
+  .climbed-section {
+    margin-top: 36px;
+    padding-top: 28px;
+  }
+
+  .climbed-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .profile-footer {
+    margin-top: 32px;
+    padding-top: 22px;
+  }
+
   .sibling-nav {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px;
@@ -462,8 +833,15 @@ const introHtml = computed(() =>
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .climbed-grid-wrap,
+  .climbed-toggle,
+  .toggle-icon,
   .sibling-link {
     transition: none;
+  }
+
+  .climbed-item.is-extra {
+    animation: none;
   }
 }
 </style>
