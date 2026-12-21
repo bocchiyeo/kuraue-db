@@ -25,7 +25,7 @@ What follows is "tough love" on the mountain: Aoi carries her mother's gear as e
 
 Fans following the front approach (Omote-sando) pass Fudo Falls and the giant cedars before reaching the summit shrine and a lookout over the Chichibu basin. The mountain's north face is a working limestone quarry, which is why the summit has dropped from its original height.
 
-**For hikers:** start at the Ichi-no-Torii trailhead (about 100 minutes' walk from Yokoze Station, or reachable by car). Allow about 2.5 hours up and 2 hours down, with around 900 m of steady climbing.
+**For hikers:** start at the Ichi-no-Torii trailhead (about 100 minutes' walk from Yokoze Station, or reachable by car). Allow about 2.5 hours up and 2 hours down, with around 800 m of steady climbing.
 
 ## Sources
 

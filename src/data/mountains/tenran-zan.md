@@ -21,7 +21,7 @@ photoSource: "https://commons.wikimedia.org/wiki/File:%E5%A4%A9%E8%A6%A7%E5%B1%B
 
 Tenran is where it all begins. In Season 1, episode 3, Aoi packs as if for a serious expedition, only to find a gentle visitors' path. At the top she and Hinata boil water, share her sandwiches and gaze over Hanno, already planning the next climb.
 
-The little hill keeps marking turning points. After her failed Fuji attempt, a gloomy Aoi walks up Tenran in Season 2, episode 12, bumps into Hinata and carries on to Mt. Tonosu. In Season 3 she breaks in her new boots here (episode 2) and later trains with a loaded pack for her second Fuji try, meeting Kokona at the summit (episode 13). *Next Summit* revisits these moments in recaps (episodes 1 and 3), sends Aoi on a run up the hill with Koharu's mountaineering club (episode 5), and has her lead her whole class up for an end-of-year photo (episode 10).
+The little hill keeps marking turning points. After her failed Fuji attempt, a gloomy Aoi walks up Tenran in Season 2, episode 12, bumps into Hinata and carries on to Mt. Tonosu. In Season 3 she breaks in her new boots here with Hinata and Kaede (episode 2) and later trains with a loaded pack for her second Fuji try, meeting Kokona at the summit (episode 13). *Next Summit* revisits these moments in recaps (episodes 1 and 3), sends Aoi on a run up the hill with Koharu's mountaineering club (episode 5), and has her lead her whole class up for an end-of-year photo (episode 10).
 
 Fans can spot the Sixteen Rakan stone statues beside the trail, the mid-slope plaza where the paved road turns to dirt, and the summit viewing deck where the sandwich picnic happened.
 

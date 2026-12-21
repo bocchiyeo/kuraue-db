@@ -23,7 +23,7 @@ Episode 10 is about the end of the school year and Aoi's fear of being put in a 
 
 The steaming hot-pot noodles are the reward, but the real moment comes afterwards. When Kokona goes to return the empty pots, Hinata admits she suggested this climb because she guessed Aoi was anxious, and tells her that whatever happens with the classes, things will work out. It is one of the quieter scenes that shows how well Hinata reads her friend — even if Aoi does end up in a different class when the new year starts.
 
-For real hikers, the usual approach from Okura or the Minoge side is a long day with around 1,000 m of climbing. Watch the turn at the Gosawa junction, especially on the descent. The udon can sell out by early afternoon on busy days and the hut has closing days, so carry your own lunch as backup.
+For real hikers, the usual direct approach from Okura or Yadoriki is a long day with around 1,000 m of climbing. Watch the turn at the Ushirozawa-nokkoshi junction, especially on the descent. The udon can sell out by early afternoon on busy days and the hut has closing days, so carry your own lunch as backup.
 
 ## Sources
 

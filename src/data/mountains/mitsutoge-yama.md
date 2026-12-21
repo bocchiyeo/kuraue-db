@@ -21,7 +21,7 @@ photoSource: "https://commons.wikimedia.org/wiki/File:%E5%B1%8F%E9%A2%A8%E5%B2%A
 
 When Hinata learns that Aoi dreams of seeing the sunrise from Mt. Fuji, she quietly plans a surprise with Kaede and Kokona: a climb up Mitsutoge, one of the best Fuji viewpoints around. Aoi is kept in the dark about the destination and tries hard not to look at Fuji before the top, though she catches an accidental glimpse along the way.
 
-The climb is tougher than anything Aoi has done so far. She starts too fast, Kaede coaches her on pacing, and a narrow cliffside path tests her nerves. At the summit the friends eat lunch facing the full sweep of Fuji, and that view becomes the spark for the Fuji climb later in the season. Episode 4 is all about the descent, which turns out harder on the legs than expected, and the hot-spring bath waiting at the bottom.
+The climb is tougher than anything Aoi has done so far. She starts too fast, Kaede coaches her on pacing, and a narrow cliffside path tests her nerves. At the summit the friends eat lunch facing the full sweep of Fuji, and that view becomes the spark for the Fuji climb later in the season. Episode 4 takes in the summit view of Fuji before focusing on the descent, which turns out harder on the legs than expected, and the hot-spring bath waiting at the bottom.
 
 Fans arrive at Mitsutoge Station on the Fujikyu Line, which appears in the Season 2 ending, and walk past the Daruma-ishi rock and the Byobu-iwa climbing cliffs to the summit. Allow about three hours up and two and a half down; the trail is snowy in winter.
 

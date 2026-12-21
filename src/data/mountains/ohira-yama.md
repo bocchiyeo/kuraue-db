@@ -21,7 +21,7 @@ photoSource: "https://commons.wikimedia.org/wiki/File:%E5%A4%A9%E5%9C%92%E3%83%8
 
 The second half of *Next Summit* episode 9 introduces Hinata's mother, Mai, who is rarely home. Worn out by work, she announces that she wants to go to the sea *and* the mountains, so the family picks Kamakura, where you can do both in a day, and Aoi tags along with Hinata and her parents.
 
-They walk the Kamakura Alps on the Ten-en hiking course from Kita-Kamakura toward Kamakura Station. Ohira-yama, the highest point of the ridge, is a gentle bump in the woods, but the course still has rocky steps and a short rope section, and the high ground opens up views over Sagami Bay. The family shares station bentos and hot water from a camp stove, then heads down for temple and shrine stops, including throwing clay kawarake discs to ward off bad luck, before finishing on the beach at Yuigahama. It is a warm, low-key episode about Hinata's family that shows hiking does not need big peaks.
+They walk the Kamakura Alps on the Ten-en hiking course from Kita-Kamakura toward Kamakura Station. Ohira-yama, the highest point of the ridge, is a gentle bump in the woods, but the course still has rocky steps and a short rope section, and the high ground opens up views over Sagami Bay. The family shares station bentos and hot water from a camp stove, then heads down for temple and shrine stops, including throwing clay kawarake discs to ward off bad luck, before finishing on the beach at Zaimokuza. It is a warm, low-key episode about Hinata's family that shows hiking does not need big peaks.
 
 For visitors, the full traverse is about 5–6 km and suits beginners. Wear proper shoes, since roots and rock can be slippery after rain.
 

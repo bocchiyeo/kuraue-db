@@ -23,7 +23,7 @@ Season 3, episode 3, "Alps in Hanno!?", sends Aoi out on a solo test of the hiki
 
 At Tenkaku's summit she runs into Kokona, who has come up by a different route. From here the two carry on together toward Mt. Otaka and the temple of Ne-no-Gongen, turning a lonely training hike into a cheerful shared traverse. Fans will recognise the small summit clearing with its signposts and benches.
 
-**For hikers:** allow about 1.5 hours from Higashi-Agano Station (Seibu Chichibu Line) to the summit by the stream-side path. The full Tenkaku–Otaka–Ne-no-Gongen traverse to Nishi-Agano Station takes around 5 hours with many ups and downs. The cooler months are the most comfortable time to go.
+**For hikers:** allow about 1.5 hours from Higashi-Agano Station (Seibu Ikebukuro Line) to the summit by the stream-side path. The full Tenkaku–Otaka–Ne-no-Gongen traverse to Nishi-Agano Station takes around 5 hours with many ups and downs. The cooler months are the most comfortable time to go.
 
 ## Sources
 

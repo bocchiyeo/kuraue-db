@@ -23,7 +23,7 @@ Otaka is the middle stop on the "Hanno Alps" traverse in Season 3, episode 3. Ao
 
 After Otaka they continue to Ne-no-Gongen, the mountain temple famous for its giant straw sandals and iron geta, where Aoi can pray for strong legs and feet. Otaka is not a destination of its own in the story, but it is where the solo test turns into a friendly day out with Kokona.
 
-**For hikers:** Otaka is about 40 minutes beyond Tenkaku and roughly 1.5 hours before Ne-no-Gongen. Views from the top are limited by trees. The full traverse from Higashi-Agano to Nishi-Agano takes around 5 hours, and some paths are faint, so carry a map.
+**For hikers:** Otaka is roughly 70–90 minutes beyond Tenkaku over steep ups and downs, and about 1.5 hours before Ne-no-Gongen. Views from the top are limited by trees. The full traverse from Higashi-Agano to Nishi-Agano takes around 5 hours, and some paths are faint, so carry a map.
 
 ## Sources
 
