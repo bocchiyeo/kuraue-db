@@ -11,20 +11,29 @@
           summit.
         </p>
         <div class="hero-actions reveal" style="--i: 3">
-          <router-link class="hero-link hero-link-primary" to="/mountains">
+          <button
+            type="button"
+            class="hero-link hero-link-primary"
+            @click="scrollToSection(featuredSection)"
+          >
             Explore the mountains
-            <q-icon name="north_east" size="17px" aria-hidden="true" />
-          </router-link>
-          <router-link class="hero-link" to="/characters">
+            <q-icon name="south" size="17px" aria-hidden="true" />
+          </button>
+          <button type="button" class="hero-link" @click="scrollToSection(charactersSection)">
             Meet the characters
-            <q-icon name="north_east" size="17px" aria-hidden="true" />
-          </router-link>
+            <q-icon name="south" size="17px" aria-hidden="true" />
+          </button>
         </div>
       </div>
       <p class="hero-caption reveal" style="--i: 5">A fan-made mountain guide</p>
     </section>
 
-    <section class="home-section featured-section" aria-labelledby="featured-title">
+    <section
+      ref="featuredSection"
+      class="home-section featured-section"
+      tabindex="-1"
+      aria-labelledby="featured-title"
+    >
       <div class="section-heading">
         <div>
           <p class="eyebrow dark">From the archive</p>
@@ -48,7 +57,12 @@
       </div>
     </section>
 
-    <section class="home-section characters-section" aria-labelledby="characters-title">
+    <section
+      ref="charactersSection"
+      class="home-section characters-section"
+      tabindex="-1"
+      aria-labelledby="characters-title"
+    >
       <div class="section-heading">
         <div>
           <p class="eyebrow">The climbers · {{ characters.length }} friends</p>
@@ -72,6 +86,7 @@
 </template>
 
 <script setup>
+import { ref } from 'vue'
 import CharacterArtCredit from '../components/CharacterArtCredit.vue'
 import HomeCharacterCard from '../components/HomeCharacterCard.vue'
 import MountainCard from '../components/MountainCard.vue'
@@ -79,6 +94,23 @@ import characters from '../data/characters'
 import mountains from '../data/mountains'
 
 const featuredMountains = mountains.slice(0, 3)
+
+const featuredSection = ref(null)
+const charactersSection = ref(null)
+
+// The header is fixed, so offset by its height to keep the section heading visible.
+// Focus moves to the section so keyboard and screen reader users continue from there.
+// It happens before the scroll: Safari 14 ignores preventScroll and would scroll the
+// section into view, and the header-offset scroll below must be the one that wins.
+function scrollToSection(section) {
+  if (!section) return
+  section.focus({ preventScroll: true })
+  const header = document.querySelector('.q-header')
+  const offset = header ? header.offsetHeight : 0
+  const top = section.getBoundingClientRect().top + window.scrollY - offset
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  window.scrollTo({ top, behavior: reduceMotion ? 'auto' : 'smooth' })
+}
 </script>
 
 <style scoped>
@@ -157,7 +189,11 @@ const featuredMountains = mountains.slice(0, 3)
   padding: 13px 18px;
   border: 1px solid rgba(255, 255, 255, 0.66);
   border-radius: 999px;
+  background: transparent;
   color: #fff;
+  cursor: pointer;
+  font-family: inherit;
+  line-height: inherit;
   transition:
     background 0.2s ease,
     color 0.2s ease,
@@ -194,6 +230,10 @@ const featuredMountains = mountains.slice(0, 3)
 
 .home-section {
   padding: 84px max(7vw, calc((100vw - 1200px) / 2)) 100px;
+}
+
+.home-section:focus {
+  outline: none;
 }
 
 .featured-section {
@@ -343,7 +383,6 @@ const featuredMountains = mountains.slice(0, 3)
     min-height: min(720px, max(590px, calc(100svh - 72px)));
     align-items: flex-end;
     padding: 60px 24px 100px;
-    background-position: 57% center;
     background-image:
       linear-gradient(90deg, rgba(16, 29, 21, 0.63), rgba(16, 29, 21, 0.12)),
       linear-gradient(0deg, rgba(16, 29, 21, 0.78), rgba(16, 29, 21, 0.02) 90%),

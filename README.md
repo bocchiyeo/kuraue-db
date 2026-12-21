@@ -25,11 +25,11 @@ holders; character art is linked from the official sites (see
 
 ## Features
 
-- **Home** (`#/`): a hero with two actions, _Explore the mountains_ and _Meet the characters_;
-  the first three mountains by `order` with a link to the full archive; and a light _Meet the
-  characters_ teaser: a round head-and-shoulders crop of each character's official art with
-  their name, linking to that character's page, plus a link to the Characters page and the art
-  credit.
+- **Home** (`#/`): a hero with two buttons, _Explore the mountains_ and _Meet the characters_,
+  that scroll down to those sections of the page; the first three mountains by `order` with a
+  link to the full archive; and a light _Meet the characters_ teaser: a round head-and-shoulders
+  crop of each character's official art with their name, linking to that character's page, plus a
+  link to the Characters page and the art credit.
 - **Mountain archive** (`#/mountains`): every profile as a card. A search box matches the name,
   Japanese name, region, episodes and summary; a season filter narrows to Season 1, 2, 3 or
   _Next Summit_.
