@@ -17,19 +17,57 @@
           <label class="search-field">
             <q-icon name="search" size="20px" aria-hidden="true" />
             <span class="sr-only">Search mountains</span>
-            <input v-model="searchQuery" type="search" placeholder="Search peaks, places, episodes..." />
+            <input
+              v-model="searchInput"
+              type="search"
+              :maxlength="MAX_QUERY_LENGTH"
+              placeholder="Search peaks, places, episodes..."
+            />
           </label>
-          <label class="season-field">
-            <span class="sr-only">Filter by season</span>
-            <select v-model="selectedSeason">
-              <option value="">All seasons</option>
-              <option value="S1">Season 1</option>
-              <option value="S2">Season 2</option>
-              <option value="S3">Season 3</option>
-              <option value="S4">Next Summit</option>
-            </select>
-            <q-icon name="expand_more" size="20px" aria-hidden="true" />
-          </label>
+          <div class="filter-selects">
+            <FilterSelect
+              v-model="seasons"
+              :options="seasonOptions"
+              label="Anime season"
+              all-label="All seasons"
+              icon="live_tv"
+            />
+            <FilterSelect
+              v-model="difficulty"
+              :options="difficultyOptions"
+              label="Difficulty"
+              all-label="All difficulties"
+              icon="terrain"
+            />
+            <FilterSelect
+              v-model="climbers"
+              :options="climberOptions"
+              label="Climbed together by"
+              all-label="Any climbers"
+              icon="group"
+            />
+          </div>
+          <Transition name="chips">
+            <div
+              v-if="hasActiveFilters"
+              class="active-filters"
+              role="group"
+              aria-label="Active filters"
+            >
+              <button
+                v-for="chip in activeChips"
+                :key="chip.key"
+                type="button"
+                class="filter-chip"
+                :aria-label="`Remove filter: ${chip.label}`"
+                @click="chip.remove"
+              >
+                <span>{{ chip.label }}</span>
+                <q-icon name="close" size="16px" aria-hidden="true" />
+              </button>
+              <button type="button" class="clear-filters-btn" @click="clearAll">Clear all</button>
+            </div>
+          </Transition>
         </div>
 
         <TransitionGroup
@@ -51,52 +89,43 @@
         </TransitionGroup>
         <Transition name="empty">
           <div v-if="!filteredMountains.length" class="empty-state">
-            <q-icon name="landscape" size="36px" />
+            <q-icon name="landscape" size="36px" aria-hidden="true" />
             <h3>No peaks found</h3>
-            <p>Try another name, place, episode, or season.</p>
-            <button type="button" @click="clearFilters">Clear filters</button>
+            <p>Try another name, place, episode, season, difficulty or climber.</p>
+            <button type="button" @click="clearAll">Clear filters</button>
           </div>
         </Transition>
       </section>
-
     </div>
   </q-page>
 </template>
 
 <script setup>
-import { computed, ref } from 'vue'
+import FilterSelect from '../components/FilterSelect.vue'
 import MountainCard from '../components/MountainCard.vue'
+import { useMountainFilters } from '../composables/useMountainFilters'
+import characters from '../data/characters'
+import { getClimbersForMountain } from '../data/climbs/index.js'
 import mountains from '../data/mountains'
+import { MAX_QUERY_LENGTH } from '../data/mountains/filters.js'
 
-const searchQuery = ref('')
-const selectedSeason = ref('')
-
-const filteredMountains = computed(() => {
-  const query = searchQuery.value.trim().toLocaleLowerCase()
-
-  return mountains.filter((mountain) => {
-    const matchesSearch =
-      !query ||
-      [
-        mountain.name,
-        mountain.japaneseName,
-        mountain.region,
-        mountain.episodes,
-        mountain.summary,
-      ]
-        .join(' ')
-        .toLocaleLowerCase()
-        .includes(query)
-    const matchesSeason = !selectedSeason.value || mountain.episodes.includes(selectedSeason.value)
-
-    return matchesSearch && matchesSeason
-  })
+const {
+  searchInput,
+  seasons,
+  difficulty,
+  climbers,
+  seasonOptions,
+  difficultyOptions,
+  climberOptions,
+  filteredMountains,
+  activeChips,
+  hasActiveFilters,
+  clearAll,
+} = useMountainFilters({
+  mountains,
+  characters,
+  getClimbersForMountain,
 })
-
-const clearFilters = () => {
-  searchQuery.value = ''
-  selectedSeason.value = ''
-}
 </script>
 
 <style scoped>
@@ -158,36 +187,36 @@ const clearFilters = () => {
 
 .filter-bar {
   display: flex;
+  flex-direction: column;
   gap: 12px;
   margin-bottom: 25px;
 }
 
-.search-field,
-.season-field {
+.search-field {
   display: flex;
   align-items: center;
   min-height: 50px;
+  gap: 11px;
+  padding: 0 14px;
   border: 1px solid var(--border-default);
   border-radius: 14px;
   background: var(--bg-surface-input);
   color: var(--text-muted);
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
-.search-field {
-  flex: 1;
-  gap: 11px;
-  padding: 0 14px;
+.search-field:hover {
+  border-color: var(--border-strong);
 }
 
-.search-field:focus-within,
-.season-field:focus-within {
+.search-field:focus-within {
   border-color: var(--focus-ring);
   box-shadow: 0 0 0 3px var(--focus-glow);
 }
 
-.search-field input,
-.season-field select {
+.search-field input {
   width: 100%;
   border: 0;
   outline: 0;
@@ -200,25 +229,83 @@ const clearFilters = () => {
   color: var(--text-muted);
 }
 
-.season-field option {
-  background-color: var(--bg-surface);
+.filter-selects {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.active-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding-top: 2px;
+}
+
+.filter-chip {
+  display: inline-flex;
+  max-width: 100%;
+  min-height: 36px;
+  align-items: center;
+  gap: 6px;
+  padding: 0 12px 0 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-accent);
+  font: inherit;
+  font-size: 0.86rem;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.filter-chip span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.filter-chip .q-icon {
+  flex: 0 0 auto;
+}
+
+.filter-chip:hover {
+  background: var(--bg-surface-hover);
+}
+
+.filter-chip:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.clear-filters-btn {
+  min-height: 36px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 0.86rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    color 0.2s ease,
+    background-color 0.2s ease;
+}
+
+.clear-filters-btn:hover {
+  background: var(--bg-surface-hover);
   color: var(--text-heading);
 }
 
-.season-field {
-  position: relative;
-  width: 190px;
-  padding: 0 12px 0 15px;
-}
-
-.season-field select {
-  appearance: none;
-  height: 100%;
-  cursor: pointer;
-}
-
-.season-field q-icon {
-  pointer-events: none;
+.clear-filters-btn:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
 }
 
 .mountains-grid {
@@ -291,9 +378,14 @@ const clearFilters = () => {
 
 /* iOS Safari zooms into form fields under 16px on focus (portrait & landscape) */
 @media (max-width: 960px), (hover: none) and (pointer: coarse) {
-  .search-field input,
-  .season-field select {
+  .search-field input {
     font-size: 16px;
+  }
+}
+
+@media (max-width: 720px) {
+  .filter-selects {
+    grid-template-columns: 1fr;
   }
 }
 
@@ -315,12 +407,7 @@ const clearFilters = () => {
     white-space: nowrap;
   }
 
-  .filter-bar {
-    flex-direction: column;
-  }
-
-  .season-field {
-    width: 100%;
+  .search-field {
     min-height: 48px;
   }
 
@@ -361,5 +448,25 @@ const clearFilters = () => {
 .empty-enter-from {
   opacity: 0;
   transform: translateY(8px);
+}
+
+.chips-enter-active,
+.chips-leave-active {
+  transition: opacity 0.2s ease;
+}
+
+.chips-enter-from,
+.chips-leave-to {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .search-field,
+  .filter-chip,
+  .clear-filters-btn,
+  .chips-enter-active,
+  .chips-leave-active {
+    transition: none;
+  }
 }
 </style>

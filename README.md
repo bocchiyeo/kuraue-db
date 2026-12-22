@@ -32,8 +32,11 @@ holders; character art is linked from the official sites (see
   crop of each character's official art with their name, linking to that character's page, plus a
   link to the Characters page and the art credit.
 - **Mountain archive** (`#/mountains`): every profile as a card. A search box matches the name,
-  Japanese name, region, episodes and summary; a season filter narrows to Season 1, 2, 3 or
-  _Next Summit_.
+  Japanese name, region, episodes and summary; multi-select dropdowns filter by anime season
+  (_Season 1_–_3_ or _Next Summit_, matching any selected), difficulty (_Easy_, _Moderate_,
+  _Strenuous_, with range labels matching both ends), and characters who climbed together (matching
+  all selected). Active filters appear as removable chips and sync to the URL query (`q`, `season`,
+  `difficulty`, `climbers`).
 - **Mountain pages** (`#/mountains/<slug>`): photo header with name, Japanese name, summary,
   region and photo credit; a fact strip (elevation, difficulty, best season, episodes); a _Climbed
   by_ strip linking to each character who climbed it; the article and its sources; links to the
@@ -83,7 +86,7 @@ The front matter sits between two `---` lines. It is not YAML: each line is `key
 | `japaneseName` | Yes      | Japanese name, e.g. `"高尾山"`.                                                                                                                                                                                      |
 | `region`       | Yes      | Shown on the card and page header, e.g. `"Hachioji, Tokyo"`.                                                                                                                                                         |
 | `elevation`    | Yes      | Text, e.g. `"599 m"` or `"1,977 m"`.                                                                                                                                                                                 |
-| `difficulty`   | Yes      | Text. Existing profiles use `Easy`, `Easy to moderate`, `Moderate`, `Moderate to strenuous` and `Strenuous`.                                                                                                         |
+| `difficulty`   | Yes      | Must be one of `Easy`, `Easy to moderate`, `Moderate`, `Moderate to strenuous` or `Strenuous`.                                                                                                                       |
 | `bestSeason`   | Yes      | Text, e.g. `"Year-round (best in autumn)"`.                                                                                                                                                                          |
 | `episodes`     | Yes      | Seasons separated by `; `, each `S1`–`S4` then `Ep <n>` (or `Eps <n>`) with an optional range and extra `, Ep <n>` parts, e.g. `"S1 Ep 8–10; S4 Ep 7"` or `"S3 Ep 2, Ep 13"`. Ranges may use an en dash or a hyphen. |
 | `summary`      | Yes      | One sentence for the card and page header.                                                                                                                                                                           |
@@ -254,11 +257,11 @@ hot reload and opens it in a browser.
 | Command            | What it does                                                                       |
 | ------------------ | ---------------------------------------------------------------------------------- |
 | `npm run dev`      | Starts the Quasar dev server.                                                      |
-| `npm run lint`     | Runs ESLint on `src` and `scripts`.                                                |
+| `npm run lint`     | Runs ESLint on `src`, `scripts` and `tests`.                                       |
 | `npm run validate` | Checks every mountain and character profile (below).                               |
+| `npm test`         | Runs unit tests in `tests/` using Node's built-in test runner.                     |
 | `npm run build`    | Builds the production app into `dist/spa`.                                         |
 | `npm run format`   | Runs Prettier with `--write` on the repository's JS, Vue, SCSS, HTML, MD and JSON. |
-| `npm test`         | Placeholder; there are no automated tests yet.                                     |
 
 `npm run validate` runs `scripts/validate-content.mjs`. It parses every profile with the same
 code the site uses and checks the front matter format, required fields, the `episodes` pattern,
@@ -278,8 +281,8 @@ renderer does not support.
 
 - **CI** (`.github/workflows/ci.yml`) runs on pushes to any branch other than `master` and
   `dependabot/**`, on pull requests and on manual runs. It installs with `npm ci`, then runs
-  lint, content validation and a build on Node 24. A newer push to the same branch cancels the
-  older run.
+  lint, content validation, unit tests and a build on Node 24. A newer push to the same branch
+  cancels the older run.
 - **Deploy to GitHub Pages** (`.github/workflows/deploy.yml`) runs on pushes to `master` and on
   manual runs. It runs the same checks and build, so a failing check stops the deploy, then
   uploads `dist/spa` and publishes it. A manual run from another branch is checked but only
@@ -320,7 +323,7 @@ CI passes.
 ```text
 .github/
   dependabot.yml         Weekly npm and GitHub Actions update pull requests
-  workflows/ci.yml       Lint, validate and build on branch pushes and pull requests
+  workflows/ci.yml       Lint, validate, test and build on branch pushes and pull requests
   workflows/deploy.yml   Same checks, then deploy master to GitHub Pages
 public/                  Favicons and web manifest, copied as-is
 scripts/
@@ -329,20 +332,23 @@ src/
   boot/theme.js          Runs initTheme() before app mount
   components/            MountainCard, CompactMountainCard, CharacterCard (listing card),
                          HomeCharacterCard, ClimberChip, CharacterPortrait, CharacterArtCredit,
-                         ActionButton
+                         ActionButton, FilterSelect
   composables/
+    useMountainFilters.js Reactive archive filters synced to the URL query
     useTheme.js          OS preference tracking, localStorage persistence, and theme toggle
   css/                   Global styles, semantic light/dark CSS tokens, and Quasar variables
   data/
     front-matter.js      Shared front matter parser and required-field check
     climbs.json          Mountain slug -> profiled character slugs relation map
     climbs/              Pure validation/indexing helpers (validate.js) and runtime index.js
-    mountains/           One .md profile per mountain, plus parse.js and index.js
+    mountains/           One .md profile per mountain, plus parse.js, filters.js and index.js
     characters/          One .md profile per character, plus parse.js and index.js
   layouts/MainLayout.vue Header, navigation and page transitions
   pages/                 Home, mountain archive, mountain page, characters, character page, 404
   router/                Routes and scroll/transition handling
   utils/markdown.js      Markdown renderer for profile bodies
+tests/
+  filters.test.mjs       Unit tests for mountain filter logic and URL query parsing
 quasar.config.js         Build settings: hash routing, GitHub Pages base path
 ```
 

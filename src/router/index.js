@@ -38,6 +38,10 @@ export default defineRouter(function (/* { store, ssrContext } */) {
         return savedPosition
       }
 
+      if (from.matched.length && to.path === from.path && to.hash === from.hash) {
+        return false
+      }
+
       if (to.hash) {
         return {
           el: to.hash,

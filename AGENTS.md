@@ -11,16 +11,18 @@ Key files and directories:
 - `src/data/front-matter.js` — Shared front matter parser and required-field checks.
 - `src/data/climbs.json` — Normalized mountain-to-climbers relation map (source of truth for cross-references).
 - `src/data/climbs/` — `validate.js` (pure validator and bidirectional indexer) and `index.js` (`getClimbersForMountain`, `getMountainsForCharacter`). Import as `../data/climbs/index.js` — bare `../data/climbs` resolves to `climbs.json` in Vite.
-- `src/data/mountains/` — One `.md` profile per mountain (auto-loaded by `index.js`), plus `parse.js`.
+- `src/data/mountains/` — One `.md` profile per mountain (auto-loaded by `index.js`), plus `parse.js` and `filters.js` (pure filter predicates and URL query parsing/serialization).
 - `src/data/characters/` — One `.md` profile per character (auto-loaded by `index.js`), plus `parse.js`.
 - `src/utils/markdown.js` — Minimal built-in Markdown renderer for profile bodies.
 - `scripts/validate-content.mjs` — Node CLI validator (`npm run validate`) that imports `parse.js` and `climbs/validate.js` directly to check all profiles and climb mappings before deploy.
+- `tests/` — Zero-dependency `node:test` unit tests (`npm test`), including `filters.test.mjs`.
 - `src/pages/` — `IndexPage.vue`, `MountainsPage.vue`, `MountainPage.vue`, `CharactersPage.vue`, `CharacterPage.vue`, `ErrorNotFound.vue`.
-- `src/components/` — Shared UI components (`MountainCard`, `CompactMountainCard`, `CharacterCard`, `HomeCharacterCard`, `ClimberChip`, `CharacterPortrait`, `CharacterArtCredit`, `ActionButton`).
+- `src/components/` — Shared UI components (`MountainCard`, `CompactMountainCard`, `CharacterCard`, `HomeCharacterCard`, `ClimberChip`, `CharacterPortrait`, `CharacterArtCredit`, `ActionButton`, `FilterSelect`).
 - `src/boot/theme.js` & `src/composables/useTheme.js` — Theme initialization (OS `prefers-color-scheme` detection + live syncing, `localStorage` override, cross-tab `storage` sync, Quasar `Dark` sync, `<meta name="theme-color">` update).
+- `src/composables/useMountainFilters.js` — Reactive mountain archive filter state synced with URL query keys (`q`, `season`, `difficulty`, `climbers`), with debounced search.
 - `src/layouts/MainLayout.vue`, `src/router/`, `src/css/` — App shell (including the header theme toggle), hash routes/transitions, global SCSS (`app.scss` with semantic `:root` / `:root[data-theme='dark']` tokens, `quasar.variables.scss`).
 
-Keep `src/data/*/parse.js`, `src/data/climbs/validate.js`, and `src/data/front-matter.js` free of Vite-only APIs (such as `import.meta.glob`) so `scripts/validate-content.mjs` can run them directly in Node.
+Keep `src/data/*/parse.js`, `src/data/mountains/filters.js`, `src/data/climbs/validate.js`, and `src/data/front-matter.js` free of Vite-only APIs (such as `import.meta.glob`) so `scripts/validate-content.mjs` and `tests/` can run them directly in Node.
 
 ## Content & Formatting Invariants
 
@@ -35,6 +37,7 @@ Profile files in `src/data/mountains/*.md` and `src/data/characters/*.md` use a 
 - `slug` must match the filename without `.md`.
 - Both `slug` and `order` must be unique within each collection.
 - Mountain `episodes` must match `S[1-4] Ep(s) <n>` with optional ranges (`–` or `-`) and `, Ep(s) <n>` parts, separated by `; ` (e.g., `"S1 Ep 8–10; S4 Ep 7"`).
+- Mountain `difficulty` must be one of `Easy`, `Easy to moderate`, `Moderate`, `Moderate to strenuous`, or `Strenuous` (`DIFFICULTY_VALUES` in `src/data/mountains/filters.js`).
 - Character `accent` must be `#rrggbb`, optional `image` must start with `https://`, and the body introduction must be non-empty.
 
 ### Climb Cross-References (`src/data/climbs.json`)
@@ -79,10 +82,10 @@ Requires Node `^22.22.0`, `^24.11.0`, `^26`, `^28`, or `^30` (CI runs Node 24).
 
 - **Local preview:** `npm run dev` (or `npx quasar dev -p 9123` to use a fixed port).
 - **Format non-profile files:** `npm run format` (respects `.gitignore` and `.prettierignore`).
-- **Before committing / CI checks:** Run all three checks (matching `.github/workflows/ci.yml` and `.github/workflows/deploy.yml`):
+- **Before committing / CI checks:** Run all four checks (matching `.github/workflows/ci.yml` and `.github/workflows/deploy.yml`):
 
 ```bash
-npm run lint && npm run validate && npm run build
+npm run lint && npm run validate && npm test && npm run build
 ```
 
 Always run `npm run validate` after editing profiles: profiles are parsed in the browser at runtime, so `npm run build` alone will succeed even when a profile is broken.
