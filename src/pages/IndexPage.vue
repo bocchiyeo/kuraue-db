@@ -146,7 +146,7 @@ function scrollToSection(section) {
   align-items: center;
   gap: 9px;
   margin: 0 0 22px;
-  color: #e6d39e;
+  color: var(--gold);
   font-size: 0.72rem;
   font-weight: 700;
   letter-spacing: 0.16em;
@@ -201,8 +201,8 @@ function scrollToSection(section) {
 }
 
 .hero-link-primary {
-  border-color: #e6d39e;
-  background: #e6d39e;
+  border-color: var(--gold);
+  background: var(--gold);
   color: #284f3b;
 }
 
@@ -211,6 +211,11 @@ function scrollToSection(section) {
   transform: translateY(-2px);
   background: #fff;
   color: #284f3b;
+}
+
+.hero-link:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 3px;
 }
 
 .hero-link-primary:hover,
@@ -237,12 +242,13 @@ function scrollToSection(section) {
 }
 
 .featured-section {
-  background: linear-gradient(180deg, #f4efe8 0%, #eef2ef 100%);
+  background: linear-gradient(180deg, var(--bg-page) 0%, var(--bg-page-alt) 100%);
 }
 
 .characters-section {
   padding-bottom: 72px;
-  background: linear-gradient(180deg, #284f3b 0%, #1f3d2e 100%);
+  border-top: 1px solid var(--border-subtle);
+  background: linear-gradient(180deg, var(--home-band-start) 0%, var(--home-band-end) 100%);
   color: #fff;
 }
 
@@ -255,7 +261,7 @@ function scrollToSection(section) {
 }
 
 .eyebrow.dark {
-  color: #65806c;
+  color: var(--text-eyebrow);
 }
 
 .section-heading .eyebrow {
@@ -264,7 +270,7 @@ function scrollToSection(section) {
 
 .section-heading h2 {
   margin: 0;
-  color: #284f3b;
+  color: var(--text-heading);
   font-size: clamp(1.8rem, 4vw, 2.7rem);
   letter-spacing: -0.055em;
   line-height: 1.1;
@@ -281,9 +287,9 @@ function scrollToSection(section) {
   align-items: center;
   gap: 8px;
   padding: 11px 16px;
-  border: 1px solid rgba(40, 79, 59, 0.3);
+  border: 1px solid var(--border-strong);
   border-radius: 999px;
-  color: #284f3b;
+  color: var(--text-accent);
   font-size: 0.85rem;
   font-weight: 700;
   text-decoration: none;
@@ -297,13 +303,13 @@ function scrollToSection(section) {
 .section-link:hover,
 .section-link:focus-visible {
   transform: translateY(-2px);
-  border-color: #284f3b;
-  background: #284f3b;
-  color: #fff;
+  border-color: var(--text-accent);
+  background: var(--text-accent);
+  color: var(--text-on-accent);
 }
 
 .section-link:focus-visible {
-  outline: 3px solid #63876d;
+  outline: 3px solid var(--focus-ring);
   outline-offset: 3px;
 }
 
@@ -314,13 +320,13 @@ function scrollToSection(section) {
 
 .section-link-light:hover,
 .section-link-light:focus-visible {
-  border-color: #e6d39e;
-  background: #e6d39e;
+  border-color: var(--gold);
+  background: var(--gold);
   color: #284f3b;
 }
 
 .section-link-light:focus-visible {
-  outline-color: #e6d39e;
+  outline-color: var(--gold);
 }
 
 .mountains-grid {
@@ -357,7 +363,7 @@ function scrollToSection(section) {
 }
 
 .characters-section .art-credit :deep(a:focus-visible) {
-  outline: 2px solid #e6d39e;
+  outline: 2px solid var(--gold);
   outline-offset: 2px;
   border-radius: 2px;
 }

@@ -153,13 +153,8 @@ const renderedHtml = computed(() =>
 
 <style scoped>
 .mountain-page {
-  --forest: #284f3b;
-  --forest-deep: #1f3d2e;
-  --ink: #25332b;
-  --muted: #718078;
-  --paper: #f4efe8;
-  --line: rgba(40, 79, 59, 0.14);
-  background: #f4efe8;
+  background: var(--bg-page);
+  color: var(--text-body);
   min-height: calc(100vh - 72px);
 }
 
@@ -268,6 +263,12 @@ const renderedHtml = computed(() =>
   text-underline-offset: 3px;
 }
 
+.hero-attribution a:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
 .profile-content {
   max-width: 1120px;
   margin: 0 auto;
@@ -280,10 +281,10 @@ const renderedHtml = computed(() =>
   grid-template-columns: repeat(4, minmax(0, 1fr));
   margin: -28px 0 30px;
   padding: 23px 10px;
-  border: 1px solid rgba(40, 79, 59, 0.1);
+  border: 1px solid var(--border-subtle);
   border-radius: 20px;
-  background: #fbfaf7;
-  box-shadow: 0 16px 40px rgba(35, 56, 42, 0.09);
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-md);
 }
 
 .fact {
@@ -293,7 +294,7 @@ const renderedHtml = computed(() =>
   justify-content: center;
   gap: 7px;
   padding: 2px 20px;
-  border-right: 1px solid var(--line);
+  border-right: 1px solid var(--border-subtle);
 }
 
 .fact:last-child {
@@ -301,7 +302,7 @@ const renderedHtml = computed(() =>
 }
 
 .fact span {
-  color: #829087;
+  color: var(--text-muted);
   font-size: 0.67rem;
   font-weight: 700;
   letter-spacing: 0.1em;
@@ -309,7 +310,7 @@ const renderedHtml = computed(() =>
 }
 
 .fact strong {
-  color: var(--forest-deep);
+  color: var(--text-heading);
   font-size: 0.96rem;
   line-height: 1.45;
   overflow-wrap: anywhere;
@@ -323,10 +324,10 @@ const renderedHtml = computed(() =>
   max-width: 820px;
   margin: 0 auto 24px;
   padding: 20px clamp(20px, 4vw, 32px) 22px;
-  border: 1px solid rgba(40, 79, 59, 0.1);
+  border: 1px solid var(--border-subtle);
   border-radius: 20px;
-  background: #fbfaf7;
-  box-shadow: 0 10px 28px rgba(35, 56, 42, 0.06);
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-sm);
 }
 
 .climbers-header {
@@ -339,11 +340,11 @@ const renderedHtml = computed(() =>
 }
 
 .climbers-band .eyebrow.dark {
-  color: #4c6655;
+  color: var(--text-eyebrow);
 }
 
 .climbers-count {
-  color: #526459;
+  color: var(--text-secondary);
   font-size: 0.76rem;
   font-weight: 600;
 }
@@ -366,10 +367,10 @@ const renderedHtml = computed(() =>
   max-width: 820px;
   margin: 0 auto;
   padding: 38px clamp(22px, 5vw, 60px) 30px;
-  border: 1px solid rgba(40, 79, 59, 0.1);
+  border: 1px solid var(--border-subtle);
   border-radius: 24px;
-  background: #fbfaf7;
-  box-shadow: 0 12px 36px rgba(35, 56, 42, 0.06);
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-md);
 }
 
 .article-heading {
@@ -378,12 +379,12 @@ const renderedHtml = computed(() =>
   justify-content: space-between;
   gap: 20px;
   padding-bottom: 18px;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--border-subtle);
 }
 
 .eyebrow.dark {
   margin: 0;
-  color: #65806c;
+  color: var(--text-eyebrow);
 }
 
 .article-mark {
@@ -393,13 +394,13 @@ const renderedHtml = computed(() =>
   flex: 0 0 auto;
   place-items: center;
   border-radius: 50%;
-  background: #edf1e9;
-  color: var(--forest);
+  background: var(--bg-surface-tint);
+  color: var(--text-accent);
 }
 
 .markdown-body {
   padding: 28px 0 8px;
-  color: #4c5b51;
+  color: var(--text-body);
   font-size: 0.98rem;
   line-height: 1.9;
 }
@@ -407,7 +408,7 @@ const renderedHtml = computed(() =>
 .markdown-body :deep(h2),
 .markdown-body :deep(h3) {
   margin: 2rem 0 0.8rem;
-  color: var(--forest-deep);
+  color: var(--text-heading);
   line-height: 1.2;
 }
 
@@ -433,32 +434,39 @@ const renderedHtml = computed(() =>
 .markdown-body :deep(blockquote) {
   margin: 1.5rem 0;
   padding: 1rem 1.2rem;
-  border-left: 3px solid #9aaf91;
+  border-left: 3px solid var(--blockquote-border);
   border-radius: 0 12px 12px 0;
-  background: #f0f2eb;
-  color: #556657;
+  background: var(--bg-surface-subtle);
+  color: var(--text-secondary);
 }
 
 .markdown-body :deep(code) {
-  background: #edf1e9;
+  background: var(--bg-surface-tint);
+  color: var(--text-heading);
   padding: 0.12rem 0.45rem;
   border-radius: 6px;
   font-size: 0.95em;
 }
 
 .markdown-body :deep(a) {
-  color: #426e50;
+  color: var(--text-link);
   text-decoration-thickness: 1px;
   text-underline-offset: 3px;
 }
 
 .markdown-body :deep(a:hover) {
-  color: #244a32;
+  color: var(--text-link-hover);
+}
+
+.markdown-body :deep(a:focus-visible) {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+  border-radius: 3px;
 }
 
 .markdown-body :deep(pre) {
-  background: #0f172a;
-  color: #f8fafc;
+  background: var(--code-block-bg);
+  color: var(--code-block-text);
   padding: 1rem 1.1rem;
   border-radius: 16px;
   overflow-x: auto;
@@ -479,15 +487,21 @@ const renderedHtml = computed(() =>
   gap: 9px;
   margin-top: 18px;
   padding-top: 18px;
-  border-top: 1px solid var(--line);
-  color: var(--forest);
+  border-top: 1px solid var(--border-subtle);
+  color: var(--text-accent);
   font-size: 0.84rem;
   font-weight: 700;
   text-decoration: none;
 }
 
 .back-link:hover {
-  color: var(--forest-deep);
+  color: var(--text-heading);
+}
+
+.back-link:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 4px;
+  border-radius: 6px;
 }
 
 .sibling-nav {
@@ -504,12 +518,12 @@ const renderedHtml = computed(() =>
   align-items: center;
   gap: 12px;
   padding: 14px 16px;
-  border: 1px solid rgba(40, 79, 59, 0.12);
-  border-left: 4px solid var(--forest);
+  border: 1px solid var(--border-subtle);
+  border-left: 4px solid var(--text-accent);
   border-radius: 14px;
-  background: #fbfaf7;
-  box-shadow: 0 8px 22px rgba(35, 56, 42, 0.06);
-  color: var(--forest);
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-sm);
+  color: var(--text-accent);
   text-decoration: none;
   transition:
     transform 0.2s ease,
@@ -519,20 +533,20 @@ const renderedHtml = computed(() =>
 .sibling-link:hover,
 .sibling-link:focus-visible {
   transform: translateY(-2px);
-  box-shadow: 0 12px 26px rgba(35, 56, 42, 0.1);
+  box-shadow: var(--shadow-lg);
 }
 
 .sibling-link:focus-visible {
-  outline: 3px solid #63876d;
+  outline: 3px solid var(--focus-ring);
   outline-offset: 4px;
 }
 
 .sibling-link.next {
   grid-column: 2;
   justify-content: flex-end;
-  border-right: 4px solid var(--forest);
+  border-right: 4px solid var(--text-accent);
   border-left-width: 1px;
-  border-left-color: rgba(40, 79, 59, 0.12);
+  border-left-color: var(--border-subtle);
   text-align: right;
 }
 
@@ -544,7 +558,7 @@ const renderedHtml = computed(() =>
 }
 
 .sibling-label {
-  color: #526459;
+  color: var(--text-secondary);
   font-size: 0.64rem;
   font-weight: 700;
   letter-spacing: 0.12em;
@@ -552,7 +566,7 @@ const renderedHtml = computed(() =>
 }
 
 .sibling-name {
-  color: var(--forest-deep);
+  color: var(--text-heading);
   font-size: 0.95rem;
   font-weight: 700;
   line-height: 1.3;
@@ -560,7 +574,7 @@ const renderedHtml = computed(() =>
 }
 
 .sibling-meta {
-  color: #526459;
+  color: var(--text-secondary);
   font-size: 0.74rem;
   line-height: 1.3;
 }
@@ -576,27 +590,27 @@ const renderedHtml = computed(() =>
 .not-found-card {
   max-width: 580px;
   padding: clamp(28px, 5vw, 52px);
-  border: 1px solid var(--line);
+  border: 1px solid var(--border-subtle);
   border-radius: 24px;
-  background: #fbfaf7;
-  box-shadow: 0 18px 48px rgba(35, 56, 42, 0.08);
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-md);
   text-align: center;
 }
 
 .not-found-card .eyebrow {
-  color: #65806c;
+  color: var(--text-eyebrow);
 }
 
 .not-found-card h1 {
   margin: 0;
-  color: var(--forest-deep);
+  color: var(--text-heading);
   font-size: clamp(2rem, 5vw, 3rem);
   line-height: 1.1;
 }
 
 .not-found-card p:not(.eyebrow) {
   margin: 14px 0 24px;
-  color: var(--muted);
+  color: var(--text-muted);
 }
 
 @media (max-width: 860px) {
@@ -633,7 +647,7 @@ const renderedHtml = computed(() =>
 
   .fact:nth-child(-n + 2) {
     padding-bottom: 16px;
-    border-bottom: 1px solid var(--line);
+    border-bottom: 1px solid var(--border-subtle);
   }
 
   .fact:nth-child(n + 3) {

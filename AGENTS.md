@@ -17,7 +17,8 @@ Key files and directories:
 - `scripts/validate-content.mjs` — Node CLI validator (`npm run validate`) that imports `parse.js` and `climbs/validate.js` directly to check all profiles and climb mappings before deploy.
 - `src/pages/` — `IndexPage.vue`, `MountainsPage.vue`, `MountainPage.vue`, `CharactersPage.vue`, `CharacterPage.vue`, `ErrorNotFound.vue`.
 - `src/components/` — Shared UI components (`MountainCard`, `CompactMountainCard`, `CharacterCard`, `HomeCharacterCard`, `ClimberChip`, `CharacterPortrait`, `CharacterArtCredit`, `ActionButton`).
-- `src/layouts/MainLayout.vue`, `src/router/`, `src/css/` — App shell, hash routes/transitions, global SCSS (`app.scss`, `quasar.variables.scss`).
+- `src/boot/theme.js` & `src/composables/useTheme.js` — Theme initialization (OS `prefers-color-scheme` detection + live syncing, `localStorage` override, cross-tab `storage` sync, Quasar `Dark` sync, `<meta name="theme-color">` update).
+- `src/layouts/MainLayout.vue`, `src/router/`, `src/css/` — App shell (including the header theme toggle), hash routes/transitions, global SCSS (`app.scss` with semantic `:root` / `:root[data-theme='dark']` tokens, `quasar.variables.scss`).
 
 Keep `src/data/*/parse.js`, `src/data/climbs/validate.js`, and `src/data/front-matter.js` free of Vite-only APIs (such as `import.meta.glob`) so `scripts/validate-content.mjs` can run them directly in Node.
 
@@ -70,6 +71,7 @@ Every mountain profile body starts with:
 - **Keep pinch-zoom enabled:** Do not add `maximum-scale=1` or `user-scalable=no` to the viewport `<meta>` tag in `index.html`.
 - **Safari 14 compatibility:** `quasar.config.js` targets `safari14`. Avoid relying solely on CSS features missing in Safari 14 (such as `aspect-ratio` and `color-mix()`) without fallbacks or `@supports` guards (follow the patterns in `CharacterCard.vue`, `CharacterPortrait.vue`, `HomeCharacterCard.vue`, and `CharacterPage.vue`).
 - **Motion:** Maintain `@media (prefers-reduced-motion: reduce)` support in `src/css/app.scss`, and keep `.reveal` using `animation-fill-mode: backwards` (not `both`) so hover transforms still work after reveal animations finish.
+- **Theming:** Use the semantic CSS custom properties from `src/css/app.scss` (`--bg-*`, `--text-*`, `--border-*`, `--shadow-*`, `--focus-ring`, `--mix-*`) instead of hardcoding light-mode hex colors so components support both light and Deep Forest Night dark themes cleanly. Keep `index.html`'s inline anti-FOUC script and `STORAGE_KEY` in `src/composables/useTheme.js` in sync (`kuraue-db-theme`).
 
 ## Commands & Verification
 

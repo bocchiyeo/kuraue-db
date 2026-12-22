@@ -39,6 +39,9 @@ holders; character art is linked from the official sites (see
   by_ strip linking to each character who climbed it; the article and its sources; links to the
   previous and next mountain by `order`; and the character art credit below. An unknown slug shows
   a "Trail not found" message.
+- **Theme toggle**: a sun/moon button in the header switches between light and _Deep Forest Night_
+  dark mode. On first visit it follows the operating system's colour scheme (and stays in sync if
+  it changes); manual toggles are saved in `localStorage`.
 - **Characters** (`#/characters`): the full listing. Each card shows the character's official
   full-body art with their name, Japanese name and role underneath, and links to their page.
 - **Character pages** (`#/characters/<slug>`): full-body portrait with name, Japanese name, role
@@ -323,10 +326,13 @@ public/                  Favicons and web manifest, copied as-is
 scripts/
   validate-content.mjs   Profile checks for npm run validate
 src/
+  boot/theme.js          Runs initTheme() before app mount
   components/            MountainCard, CompactMountainCard, CharacterCard (listing card),
                          HomeCharacterCard, ClimberChip, CharacterPortrait, CharacterArtCredit,
                          ActionButton
-  css/                   Global styles and Quasar variables
+  composables/
+    useTheme.js          OS preference tracking, localStorage persistence, and theme toggle
+  css/                   Global styles, semantic light/dark CSS tokens, and Quasar variables
   data/
     front-matter.js      Shared front matter parser and required-field check
     climbs.json          Mountain slug -> profiled character slugs relation map

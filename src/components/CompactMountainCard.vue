@@ -78,10 +78,10 @@ watch(
   align-items: center;
   gap: 14px;
   padding: 10px 14px 10px 10px;
-  border: 1px solid rgba(40, 79, 59, 0.12);
+  border: 1px solid var(--border-subtle);
   border-radius: 16px;
-  background: #fbfaf7;
-  box-shadow: 0 8px 22px rgba(35, 56, 42, 0.06);
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-sm);
   color: inherit;
   text-decoration: none;
   transition:
@@ -93,12 +93,12 @@ watch(
 .compact-mountain-card:hover,
 .compact-mountain-card:focus-visible {
   transform: translateY(-2px);
-  border-color: rgba(40, 79, 59, 0.26);
-  box-shadow: 0 14px 28px rgba(35, 56, 42, 0.11);
+  border-color: var(--border-default);
+  box-shadow: var(--shadow-lg);
 }
 
 .compact-mountain-card:focus-visible {
-  outline: 3px solid #63876d;
+  outline: 3px solid var(--focus-ring);
   outline-offset: 3px;
 }
 
@@ -110,7 +110,11 @@ watch(
   flex: 0 0 auto;
   overflow: hidden;
   border-radius: 11px;
-  background: linear-gradient(135deg, #dce5dc 0%, #c8d7ca 100%);
+  background: linear-gradient(
+    135deg,
+    var(--bg-media-placeholder) 0%,
+    var(--bg-media-placeholder-end) 100%
+  );
 }
 
 .thumb-image {
@@ -138,7 +142,7 @@ watch(
   width: 100%;
   height: 100%;
   place-items: center;
-  color: #4a6654;
+  color: var(--text-eyebrow);
 }
 
 .card-copy {
@@ -150,7 +154,7 @@ watch(
 }
 
 .mountain-name {
-  color: #1f3d2e;
+  color: var(--text-heading);
   font-size: 0.96rem;
   font-weight: 700;
   line-height: 1.25;
@@ -158,7 +162,7 @@ watch(
 }
 
 .mountain-meta {
-  color: #526459;
+  color: var(--text-secondary);
   font-size: 0.78rem;
   line-height: 1.35;
   overflow-wrap: break-word;
@@ -166,7 +170,7 @@ watch(
 
 .card-arrow {
   flex: 0 0 auto;
-  color: #526459;
+  color: var(--text-secondary);
   transition:
     transform 0.2s ease,
     color 0.2s ease;
@@ -175,7 +179,7 @@ watch(
 .compact-mountain-card:hover .card-arrow,
 .compact-mountain-card:focus-visible .card-arrow {
   transform: translateX(3px);
-  color: #1f3d2e;
+  color: var(--text-heading);
 }
 
 @media (max-width: 520px) {

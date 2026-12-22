@@ -36,10 +36,10 @@ defineProps({
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  border: 1px solid rgba(40, 79, 59, 0.1);
+  border: 1px solid var(--border-subtle);
   border-radius: 22px;
-  background: #fbfaf7;
-  box-shadow: 0 12px 34px rgba(35, 56, 42, 0.07);
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-md);
   color: inherit;
   text-decoration: none;
   transition:
@@ -51,12 +51,12 @@ defineProps({
 .character-card:hover,
 .character-card:focus-visible {
   transform: translateY(-5px);
-  border-color: rgba(40, 79, 59, 0.24);
-  box-shadow: 0 20px 42px rgba(35, 56, 42, 0.13);
+  border-color: var(--border-default);
+  box-shadow: var(--shadow-lg);
 }
 
 .character-card:focus-visible {
-  outline: 3px solid #63876d;
+  outline: 3px solid var(--focus-ring);
   outline-offset: 4px;
 }
 
@@ -66,7 +66,7 @@ defineProps({
   display: block;
   aspect-ratio: 5 / 8;
   overflow: hidden;
-  background: linear-gradient(180deg, #f4f1ea 0%, #e9efe6 100%);
+  background: linear-gradient(180deg, var(--bg-portrait-start) 0%, var(--bg-portrait-end) 100%);
 }
 
 /* The art box is centred with equal room above and below. That margin is what
@@ -107,12 +107,12 @@ defineProps({
   flex: 1 1 auto;
   flex-direction: column;
   padding: 14px 16px 16px;
-  border-top: 3px solid var(--accent, #284f3b);
+  border-top: 3px solid var(--accent, var(--text-accent));
 }
 
 .card-name {
   margin: 0;
-  color: #284f3b;
+  color: var(--text-heading);
   font-size: 1.05rem;
   font-weight: 750;
   letter-spacing: -0.02em;
@@ -121,13 +121,13 @@ defineProps({
 
 .card-japanese {
   margin-top: 2px;
-  color: #666f68;
+  color: var(--text-muted);
   font-size: 0.78rem;
 }
 
 .card-role {
   margin-top: 8px;
-  color: #4c6655;
+  color: var(--text-eyebrow);
   font-size: 0.66rem;
   font-weight: 700;
   letter-spacing: 0.12em;
@@ -139,19 +139,19 @@ defineProps({
   .card-portrait {
     background: linear-gradient(
       180deg,
-      color-mix(in srgb, var(--accent) 10%, #fbfaf7) 0%,
-      color-mix(in srgb, var(--accent) 26%, #fbfaf7) 100%
+      color-mix(in srgb, var(--accent) 12%, var(--mix-surface)) 0%,
+      color-mix(in srgb, var(--accent) 28%, var(--mix-surface)) 100%
     );
   }
 
   .character-card:hover,
   .character-card:focus-visible {
-    border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+    border-color: color-mix(in srgb, var(--accent) 50%, var(--border-default));
   }
 
-  /* 45% accent on deep green keeps every character's role above 4.5:1 */
+  /* 40% accent against the theme anchor keeps every character's role comfortably above 4.5:1 */
   .card-role {
-    color: color-mix(in srgb, var(--accent) 45%, #1f3d2e);
+    color: color-mix(in srgb, var(--accent) 40%, var(--mix-role-anchor));
   }
 }
 

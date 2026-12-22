@@ -17,7 +17,7 @@ export default defineConfig((/* ctx */) => {
     // app boot file (/src/boot)
     // --> boot files are part of "main.js"
     // https://v2.quasar.dev/quasar-cli-vite/boot-files
-    boot: [],
+    boot: ['theme'],
 
     // https://v2.quasar.dev/quasar-cli-vite/quasar-config-file#css
     css: ['app.scss'],
@@ -87,7 +87,7 @@ export default defineConfig((/* ctx */) => {
     framework: {
       cssAddon: true,
       config: {
-        dark: "auto"
+        dark: false,
       },
 
       // iconSet: 'material-icons', // Quasar icon set

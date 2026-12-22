@@ -32,10 +32,10 @@ defineProps({
   align-items: center;
   gap: 10px;
   padding: 5px 14px 5px 5px;
-  border: 1px solid rgba(40, 79, 59, 0.14);
+  border: 1px solid var(--border-default);
   border-radius: 999px;
-  background: #fbfaf7;
-  color: #1f3d2e;
+  background: var(--bg-surface);
+  color: var(--text-heading);
   font-size: 0.88rem;
   font-weight: 650;
   text-decoration: none;
@@ -48,12 +48,12 @@ defineProps({
 .climber-chip:hover,
 .climber-chip:focus-visible {
   transform: translateY(-2px);
-  border-color: rgba(40, 79, 59, 0.34);
-  box-shadow: 0 10px 22px rgba(35, 56, 42, 0.1);
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-sm);
 }
 
 .climber-chip:focus-visible {
-  outline: 3px solid #63876d;
+  outline: 3px solid var(--focus-ring);
   outline-offset: 3px;
 }
 
@@ -64,9 +64,9 @@ defineProps({
   height: 36px;
   flex: 0 0 auto;
   overflow: hidden;
-  border: 2px solid var(--accent, #284f3b);
+  border: 2px solid var(--accent, var(--text-accent));
   border-radius: 50%;
-  background: linear-gradient(180deg, #f4f1ea 0%, #e9efe6 100%);
+  background: linear-gradient(180deg, var(--bg-portrait-start) 0%, var(--bg-portrait-end) 100%);
 }
 
 .chip-avatar > .portrait-image {
@@ -97,17 +97,17 @@ defineProps({
    fallbacks above, which older Safari (no color-mix) relies on. */
 @supports (color: color-mix(in srgb, red, red)) {
   .chip-avatar {
-    border-color: color-mix(in srgb, var(--accent) 65%, #1f3d2e);
+    border-color: color-mix(in srgb, var(--accent) 65%, var(--mix-role-anchor));
     background: linear-gradient(
       180deg,
-      color-mix(in srgb, var(--accent) 14%, #fbfaf7) 0%,
-      color-mix(in srgb, var(--accent) 32%, #fbfaf7) 100%
+      color-mix(in srgb, var(--accent) 14%, var(--mix-surface)) 0%,
+      color-mix(in srgb, var(--accent) 32%, var(--mix-surface)) 100%
     );
   }
 
   .climber-chip:hover,
   .climber-chip:focus-visible {
-    border-color: color-mix(in srgb, var(--accent) 55%, rgba(40, 79, 59, 0.2));
+    border-color: color-mix(in srgb, var(--accent) 55%, var(--border-default));
   }
 }
 

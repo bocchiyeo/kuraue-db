@@ -1,11 +1,12 @@
 <template>
   <q-layout view="lHh Lpr lFf">
-    <q-header elevated class="bg-surface shadow-2">
+    <q-header class="bg-surface">
       <q-toolbar class="q-px-md q-py-sm">
         <ActionButton variant="nav" to="/" class="brand-button q-pt-none q-pb-none">
           <div class="row items-center no-wrap">
             <q-img
               src="https://www.yamanosusume.com/img/character/hinata/thum_hinata_01.jpg"
+              class="brand-avatar"
               style="width: 3.2rem; height: 3.2rem; border-radius: 50%"
               fit="cover"
               no-spinner
@@ -38,6 +39,15 @@
           class="nav-link"
           :class="{ 'is-current': route.path.startsWith('/characters') }"
         />
+        <button
+          type="button"
+          class="theme-toggle"
+          :aria-label="isDark ? 'Switch to light mode' : 'Switch to dark mode'"
+          :title="isDark ? 'Switch to light mode' : 'Switch to dark mode'"
+          @click="toggleTheme"
+        >
+          <q-icon :name="isDark ? 'light_mode' : 'dark_mode'" size="20px" aria-hidden="true" />
+        </button>
       </q-toolbar>
     </q-header>
 
@@ -54,14 +64,18 @@
 <script setup>
 import { useRoute } from 'vue-router'
 import ActionButton from '../components/ActionButton.vue'
+import { useTheme } from '../composables/useTheme'
 import { notifyPageSwapped } from '../router/page-transition'
 
 const route = useRoute()
+const { isDark, toggleTheme } = useTheme()
 </script>
 
 <style scoped>
 .bg-surface {
-  background: rgba(16, 20, 24, 0.94);
+  background: var(--header-bg);
+  border-bottom: 1px solid var(--header-border);
+  box-shadow: var(--shadow-sm);
   backdrop-filter: blur(12px);
 }
 
@@ -98,7 +112,7 @@ const route = useRoute()
   left: 0.75rem;
   height: 2px;
   border-radius: 2px;
-  background: #e6d39e;
+  background: var(--gold);
   content: '';
   transform: scaleX(0);
   transform-origin: center;
@@ -107,6 +121,40 @@ const route = useRoute()
 
 .nav-link.is-current::after {
   transform: scaleX(1);
+}
+
+.theme-toggle {
+  display: inline-flex;
+  width: 42px;
+  height: 42px;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  margin-left: 6px;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  color: #f5f7ff;
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.theme-toggle:hover,
+.theme-toggle:focus-visible {
+  transform: translateY(-1px);
+  border-color: rgba(230, 211, 158, 0.55);
+  background: rgba(255, 255, 255, 0.12);
+  color: var(--gold);
+}
+
+.theme-toggle:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
 }
 
 /* Page transition: quick fade-up out, softer settle in */
@@ -148,13 +196,56 @@ const route = useRoute()
   }
 
   .nav-link {
-    padding-inline: 0.55rem;
-    font-size: 0.9rem;
+    padding-inline: 0.45rem;
+    font-size: 0.86rem;
   }
 
   .nav-link::after {
-    right: 0.55rem;
-    left: 0.55rem;
+    right: 0.45rem;
+    left: 0.45rem;
+  }
+
+  .theme-toggle {
+    width: 40px;
+    height: 40px;
+    margin-left: 2px;
+  }
+}
+
+@media (max-width: 400px) {
+  .q-toolbar {
+    padding-inline: 4px;
+  }
+
+  .brand-button {
+    padding-inline: 0.25rem;
+  }
+
+  .brand-avatar {
+    width: 2.25rem !important;
+    height: 2.25rem !important;
+  }
+
+  .nav-link {
+    padding-inline: 0.3rem;
+    font-size: 0.78rem;
+  }
+
+  .nav-link::after {
+    right: 0.3rem;
+    left: 0.3rem;
+  }
+
+  .theme-toggle {
+    width: 38px;
+    height: 38px;
+    margin-left: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .theme-toggle {
+    transition: none;
   }
 }
 </style>

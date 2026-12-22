@@ -323,13 +323,9 @@ const introHtml = computed(() =>
 
 <style scoped>
 .character-page {
-  --forest: #284f3b;
-  --forest-deep: #1f3d2e;
-  --muted: #718078;
-  --line: rgba(40, 79, 59, 0.14);
   min-height: calc(100vh - 72px);
-  background: #f4efe8;
-  color: #25332b;
+  background: var(--bg-page);
+  color: var(--text-body);
 }
 
 .eyebrow {
@@ -351,19 +347,19 @@ const introHtml = computed(() =>
   align-items: center;
   gap: 9px;
   margin-bottom: 26px;
-  color: var(--forest);
+  color: var(--text-accent);
   font-size: 0.84rem;
   font-weight: 700;
   text-decoration: none;
 }
 
 .back-link:hover {
-  color: var(--forest-deep);
+  color: var(--text-heading);
 }
 
 .back-link:focus-visible,
 .sibling-link:focus-visible {
-  outline: 3px solid #63876d;
+  outline: 3px solid var(--focus-ring);
   outline-offset: 4px;
   border-radius: 8px;
 }
@@ -394,10 +390,10 @@ const introHtml = computed(() =>
   justify-content: center;
   overflow: hidden;
   padding: 36px 24px;
-  border: 1px solid rgba(40, 79, 59, 0.1);
+  border: 1px solid var(--border-subtle);
   border-radius: 26px;
-  background: linear-gradient(180deg, #f4f1ea 0%, #e9efe6 100%);
-  box-shadow: 0 16px 40px rgba(35, 56, 42, 0.09);
+  background: linear-gradient(180deg, var(--bg-portrait-start) 0%, var(--bg-portrait-end) 100%);
+  box-shadow: var(--shadow-md);
 }
 
 .portrait-panel > .portrait-image {
@@ -420,7 +416,7 @@ const introHtml = computed(() =>
 
 .role {
   margin: 0 0 10px;
-  color: #4c6655;
+  color: var(--text-eyebrow);
   font-size: 0.72rem;
   font-weight: 700;
   letter-spacing: 0.17em;
@@ -429,7 +425,7 @@ const introHtml = computed(() =>
 
 .profile-header h1 {
   margin: 0;
-  color: var(--forest-deep);
+  color: var(--text-heading);
   font-size: clamp(2.4rem, 5vw, 4rem);
   font-weight: 750;
   letter-spacing: -0.05em;
@@ -449,14 +445,14 @@ const introHtml = computed(() =>
 
 .japanese-name {
   margin: 14px 0 0;
-  color: #666f68;
+  color: var(--text-muted);
   font-size: 1.05rem;
 }
 
 .intro {
   max-width: 620px;
   padding: 26px 0 4px;
-  color: #4c5b51;
+  color: var(--text-body);
   font-size: 1rem;
   line-height: 1.85;
 }
@@ -466,14 +462,24 @@ const introHtml = computed(() =>
 }
 
 .intro :deep(a) {
-  color: #426e50;
+  color: var(--text-link);
   text-underline-offset: 3px;
+}
+
+.intro :deep(a:hover) {
+  color: var(--text-link-hover);
+}
+
+.intro :deep(a:focus-visible) {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+  border-radius: 3px;
 }
 
 .climbed-section {
   margin-top: 48px;
   padding-top: 36px;
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--border-subtle);
 }
 
 .climbed-header {
@@ -487,12 +493,12 @@ const introHtml = computed(() =>
 
 .climbed-eyebrow {
   margin-bottom: 8px;
-  color: #4c6655;
+  color: var(--text-eyebrow);
 }
 
 .climbed-header h2 {
   margin: 0;
-  color: var(--forest-deep);
+  color: var(--text-heading);
   font-size: clamp(1.5rem, 3vw, 2.1rem);
   font-weight: 750;
   letter-spacing: -0.04em;
@@ -501,7 +507,7 @@ const introHtml = computed(() =>
 
 .climbed-count {
   margin: 0;
-  color: #526459;
+  color: var(--text-secondary);
   font-size: 0.85rem;
   font-weight: 650;
 }
@@ -569,10 +575,10 @@ const introHtml = computed(() =>
   align-items: center;
   gap: 6px;
   padding: 10px 20px;
-  border: 1px solid rgba(40, 79, 59, 0.28);
+  border: 1px solid var(--border-strong);
   border-radius: 999px;
-  background: #fbfaf7;
-  color: var(--forest);
+  background: var(--bg-surface);
+  color: var(--text-accent);
   cursor: pointer;
   font-family: inherit;
   font-size: 0.85rem;
@@ -588,13 +594,13 @@ const introHtml = computed(() =>
 .climbed-toggle:hover,
 .climbed-toggle:focus-visible {
   transform: translateY(-2px);
-  border-color: var(--forest);
-  background: var(--forest);
-  color: #fff;
+  border-color: var(--text-accent);
+  background: var(--text-accent);
+  color: var(--text-on-accent);
 }
 
 .climbed-toggle:focus-visible {
-  outline: 3px solid #63876d;
+  outline: 3px solid var(--focus-ring);
   outline-offset: 3px;
 }
 
@@ -609,7 +615,7 @@ const introHtml = computed(() =>
 .profile-footer {
   margin-top: 40px;
   padding-top: 26px;
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--border-subtle);
 }
 
 .sibling-nav {
@@ -624,11 +630,12 @@ const introHtml = computed(() =>
   gap: 12px;
   min-width: 0;
   padding: 14px 16px;
-  border: 1px solid rgba(40, 79, 59, 0.12);
+  border: 1px solid var(--border-subtle);
   border-left: 4px solid var(--sibling-accent);
   border-radius: 14px;
-  background: #fbfaf7;
-  color: var(--forest);
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-sm);
+  color: var(--text-accent);
   text-decoration: none;
   transition:
     transform 0.2s ease,
@@ -638,7 +645,7 @@ const introHtml = computed(() =>
 .sibling-link:hover,
 .sibling-link:focus-visible {
   transform: translateY(-2px);
-  box-shadow: 0 12px 26px rgba(35, 56, 42, 0.1);
+  box-shadow: var(--shadow-lg);
 }
 
 .sibling-link.next {
@@ -646,7 +653,7 @@ const introHtml = computed(() =>
   justify-content: flex-end;
   border-right: 4px solid var(--sibling-accent);
   border-left-width: 1px;
-  border-left-color: rgba(40, 79, 59, 0.12);
+  border-left-color: var(--border-subtle);
   text-align: right;
 }
 
@@ -658,7 +665,7 @@ const introHtml = computed(() =>
 }
 
 .sibling-label {
-  color: #829087;
+  color: var(--text-secondary);
   font-size: 0.64rem;
   font-weight: 700;
   letter-spacing: 0.12em;
@@ -666,7 +673,7 @@ const introHtml = computed(() =>
 }
 
 .sibling-name {
-  color: var(--forest-deep);
+  color: var(--text-heading);
   font-size: 0.95rem;
   font-weight: 700;
   line-height: 1.3;
@@ -689,27 +696,27 @@ const introHtml = computed(() =>
 .not-found-card {
   max-width: 580px;
   padding: clamp(28px, 5vw, 52px);
-  border: 1px solid var(--line);
+  border: 1px solid var(--border-subtle);
   border-radius: 24px;
-  background: #fbfaf7;
-  box-shadow: 0 18px 48px rgba(35, 56, 42, 0.08);
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-md);
   text-align: center;
 }
 
 .not-found-card .eyebrow {
-  color: #65806c;
+  color: var(--text-eyebrow);
 }
 
 .not-found-card h1 {
   margin: 0;
-  color: var(--forest-deep);
+  color: var(--text-heading);
   font-size: clamp(2rem, 5vw, 3rem);
   line-height: 1.1;
 }
 
 .not-found-card p:not(.eyebrow) {
   margin: 14px 0 24px;
-  color: var(--muted);
+  color: var(--text-muted);
 }
 
 /* Accent tints. Kept in @supports so the minifier can't merge away the plain
@@ -717,15 +724,15 @@ const introHtml = computed(() =>
 @supports (color: color-mix(in srgb, red, red)) {
   .role,
   .climbed-eyebrow {
-    /* 45% accent on deep green keeps every character's role and eyebrow above 4.5:1 */
-    color: color-mix(in srgb, var(--accent) 45%, #1f3d2e);
+    /* 40% accent against the theme anchor keeps every character's role and eyebrow comfortably above 4.5:1 */
+    color: color-mix(in srgb, var(--accent) 40%, var(--mix-role-anchor));
   }
 
   .portrait-panel {
     background: linear-gradient(
       180deg,
-      color-mix(in srgb, var(--accent) 10%, #fbfaf7) 0%,
-      color-mix(in srgb, var(--accent) 26%, #fbfaf7) 100%
+      color-mix(in srgb, var(--accent) 12%, var(--mix-surface)) 0%,
+      color-mix(in srgb, var(--accent) 28%, var(--mix-surface)) 100%
     );
   }
 }

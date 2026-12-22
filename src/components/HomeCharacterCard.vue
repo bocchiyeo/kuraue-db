@@ -55,7 +55,7 @@ defineProps({
   overflow: hidden;
   border: 3px solid rgba(255, 255, 255, 0.85);
   border-radius: 50%;
-  background: linear-gradient(180deg, #f4f1ea 0%, #e9efe6 100%);
+  background: linear-gradient(180deg, var(--bg-portrait-start) 0%, var(--bg-portrait-end) 100%);
   box-shadow: 0 10px 26px rgba(8, 20, 13, 0.28);
   transition:
     transform 0.24s ease,
@@ -71,7 +71,7 @@ defineProps({
 }
 
 .home-character:focus-visible .avatar {
-  outline: 3px solid #e6d39e;
+  outline: 3px solid var(--gold);
   outline-offset: 4px;
 }
 
@@ -110,8 +110,8 @@ defineProps({
   .avatar {
     background: linear-gradient(
       180deg,
-      color-mix(in srgb, var(--accent) 14%, #fbfaf7) 0%,
-      color-mix(in srgb, var(--accent) 34%, #fbfaf7) 100%
+      color-mix(in srgb, var(--accent) 14%, var(--mix-surface)) 0%,
+      color-mix(in srgb, var(--accent) 34%, var(--mix-surface)) 100%
     );
   }
 }

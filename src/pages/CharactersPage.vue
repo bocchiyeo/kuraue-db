@@ -33,8 +33,8 @@ import characters from '../data/characters'
 
 <style scoped>
 .characters-page {
-  background: #f4efe8;
-  color: #25332b;
+  background: var(--bg-page);
+  color: var(--text-body);
 }
 
 .page-content {
@@ -50,7 +50,7 @@ import characters from '../data/characters'
 
 .eyebrow {
   margin: 0 0 12px;
-  color: #65806c;
+  color: var(--text-eyebrow);
   font-size: 0.72rem;
   font-weight: 700;
   letter-spacing: 0.17em;
@@ -59,7 +59,7 @@ import characters from '../data/characters'
 
 .section-heading h1 {
   margin: 0;
-  color: #1f3d2e;
+  color: var(--text-heading);
   font-size: clamp(2rem, 4vw, 3rem);
   letter-spacing: -0.045em;
   line-height: 1.13;
@@ -67,7 +67,7 @@ import characters from '../data/characters'
 
 .lede {
   margin: 14px 0 0;
-  color: #5c6b61;
+  color: var(--text-secondary);
   font-size: 1rem;
   line-height: 1.7;
 }

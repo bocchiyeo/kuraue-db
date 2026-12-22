@@ -93,9 +93,9 @@ const initials = computed(() =>
   aspect-ratio: 1;
   place-items: center;
   border-radius: 50%;
-  background: #eef2ec;
-  box-shadow: inset 0 0 0 2px var(--accent, #284f3b);
-  color: #284f3b;
+  background: var(--bg-surface-tint);
+  box-shadow: inset 0 0 0 2px var(--accent, var(--text-accent));
+  color: var(--text-heading);
   font-weight: 750;
   letter-spacing: 0.02em;
   line-height: 1;
@@ -105,9 +105,10 @@ const initials = computed(() =>
    fallbacks above, which older Safari (no color-mix) relies on. */
 @supports (color: color-mix(in srgb, red, red)) {
   .portrait-fallback {
-    background: color-mix(in srgb, var(--accent, #284f3b) 18%, #fff);
-    box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--accent, #284f3b) 45%, transparent);
-    color: color-mix(in srgb, var(--accent, #284f3b) 70%, #1f3d2e);
+    background: color-mix(in srgb, var(--accent, var(--text-accent)) 20%, var(--mix-fallback-bg));
+    box-shadow: inset 0 0 0 2px
+      color-mix(in srgb, var(--accent, var(--text-accent)) 55%, transparent);
+    color: color-mix(in srgb, var(--accent, var(--text-accent)) 40%, var(--mix-role-anchor));
   }
 }
 </style>

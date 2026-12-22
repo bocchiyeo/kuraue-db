@@ -1,9 +1,140 @@
 // app global css in SCSS form
 
-// Shared motion tokens
+// Centralized semantic theme tokens (light default + Deep Forest Night dark mode)
 :root {
+  color-scheme: light;
+
+  // Shared motion tokens
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
   --reveal-step: 55ms;
+
+  // Surfaces
+  --bg-page: #f4efe8;
+  --bg-page-alt: #eef2ef;
+  --bg-surface: #fbfaf7;
+  --bg-surface-subtle: #f0f2eb;
+  --bg-surface-tint: #edf1e9;
+  --bg-surface-input: rgba(255, 255, 255, 0.72);
+  --bg-surface-hover: rgba(40, 79, 59, 0.08);
+  --bg-media-placeholder: #d4ddd3;
+  --bg-media-placeholder-end: #c4d3c5;
+  --bg-portrait-start: #f4f1ea;
+  --bg-portrait-end: #e9efe6;
+
+  // Color-mix bases (used inside @supports guards)
+  --mix-surface: #fbfaf7;
+  --mix-fallback-bg: #ffffff;
+  --mix-role-anchor: #1f3d2e;
+
+  // Text (all >= 5.0:1 on --bg-page and --bg-surface)
+  --text-heading: #1f3d2e;
+  --text-accent: #284f3b;
+  --text-body: #4c5b51;
+  --text-secondary: #526459;
+  --text-muted: #5d6960;
+  --text-eyebrow: #4c6655;
+  --text-link: #356144;
+  --text-link-hover: #1f3d2e;
+  --text-on-accent: #ffffff;
+
+  // Borders & focus
+  --border-subtle: rgba(40, 79, 59, 0.12);
+  --border-default: rgba(40, 79, 59, 0.18);
+  --border-strong: rgba(40, 79, 59, 0.3);
+  --border-dashed: rgba(40, 79, 59, 0.24);
+  --blockquote-border: #9aaf91;
+  --focus-ring: #63876d;
+  --focus-glow: rgba(82, 126, 92, 0.14);
+
+  // Elevation
+  --shadow-sm: 0 8px 22px rgba(35, 56, 42, 0.06);
+  --shadow-md: 0 12px 34px rgba(35, 56, 42, 0.07);
+  --shadow-lg: 0 18px 44px rgba(35, 56, 42, 0.12);
+
+  // Code blocks & dark brand bands
+  --code-block-bg: #0f172a;
+  --code-block-text: #f8fafc;
+  --header-bg: rgba(16, 20, 24, 0.94);
+  --header-border: rgba(255, 255, 255, 0.08);
+  --home-band-start: #284f3b;
+  --home-band-end: #1f3d2e;
+  --gold: #e6d39e;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  // Deep Forest Night surfaces
+  --bg-page: #111915;
+  --bg-page-alt: #15201a;
+  --bg-surface: #18231d;
+  --bg-surface-subtle: #1e2c24;
+  --bg-surface-tint: #223329;
+  --bg-surface-input: #1b2821;
+  --bg-surface-hover: rgba(140, 196, 160, 0.12);
+  --bg-media-placeholder: #1f2e26;
+  --bg-media-placeholder-end: #27392f;
+  // Slightly lifted pine-mist portrait panels so dark-haired character art stays crisp
+  --bg-portrait-start: #2b3f35;
+  --bg-portrait-end: #364e42;
+
+  // Color-mix bases for dark mode
+  --mix-surface: #31473c;
+  --mix-fallback-bg: #202f27;
+  --mix-role-anchor: #eaf2ec;
+
+  // Text (all >= 6.3:1 on --bg-surface and >= 7.0:1 on --bg-page)
+  --text-heading: #edf3ee;
+  --text-accent: #8cc4a0;
+  --text-body: #c6d3ca;
+  --text-secondary: #a5b7ab;
+  --text-muted: #93a79a;
+  --text-eyebrow: #8cc4a0;
+  --text-link: #8cc4a0;
+  --text-link-hover: #b6dec4;
+  --text-on-accent: #111915;
+
+  // Borders & focus
+  --border-subtle: rgba(168, 206, 181, 0.13);
+  --border-default: rgba(168, 206, 181, 0.22);
+  --border-strong: rgba(168, 206, 181, 0.38);
+  --border-dashed: rgba(168, 206, 181, 0.28);
+  --blockquote-border: #6f9e7f;
+  --focus-ring: #9bd4b0;
+  --focus-glow: rgba(140, 196, 160, 0.22);
+
+  // Elevation
+  --shadow-sm: 0 8px 22px rgba(0, 0, 0, 0.28);
+  --shadow-md: 0 12px 34px rgba(0, 0, 0, 0.36);
+  --shadow-lg: 0 18px 44px rgba(0, 0, 0, 0.48);
+
+  // Override Quasar's default white dark-mode shadow glow
+  --q-dark-shadow-color: #000;
+
+  // Code blocks & dark brand bands
+  --code-block-bg: #0a100d;
+  --code-block-text: #e6efe9;
+  --header-bg: rgba(11, 16, 13, 0.94);
+  --header-border: rgba(168, 206, 181, 0.14);
+  --home-band-start: #193125;
+  --home-band-end: #12241b;
+  --gold: #e6d39e;
+}
+
+html,
+body {
+  background-color: var(--bg-page);
+  color: var(--text-body);
+}
+
+// Keep Quasar's body--dark base rules aligned with our Deep Forest Night tokens
+body.body--dark {
+  background-color: var(--bg-page);
+  color: var(--text-body);
+}
+
+body.body--dark .q-header.bg-surface {
+  border-bottom-color: var(--header-border);
 }
 
 // Entrance used by page sections and card grids.

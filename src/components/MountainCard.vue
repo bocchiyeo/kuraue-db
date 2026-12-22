@@ -52,10 +52,10 @@ defineProps({
 .mountain-card {
   height: 100%;
   overflow: hidden;
-  border: 1px solid rgba(40, 79, 59, 0.1);
+  border: 1px solid var(--border-subtle);
   border-radius: 22px;
-  background: #fbfaf7;
-  box-shadow: 0 12px 34px rgba(35, 56, 42, 0.07);
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-md);
   transition:
     transform 0.24s ease,
     box-shadow 0.24s ease,
@@ -65,12 +65,12 @@ defineProps({
 .card-link:hover .mountain-card,
 .card-link:focus-visible .mountain-card {
   transform: translateY(-5px);
-  border-color: rgba(40, 79, 59, 0.24);
-  box-shadow: 0 20px 42px rgba(35, 56, 42, 0.13);
+  border-color: var(--border-default);
+  box-shadow: var(--shadow-lg);
 }
 
 .card-link:focus-visible {
-  outline: 3px solid #63876d;
+  outline: 3px solid var(--focus-ring);
   outline-offset: 4px;
   border-radius: 24px;
 }
@@ -79,7 +79,7 @@ defineProps({
   position: relative;
   height: 218px;
   overflow: hidden;
-  background: #d4ddd3;
+  background: var(--bg-media-placeholder);
 }
 
 .card-photo {
@@ -108,7 +108,7 @@ defineProps({
   padding: 0 10px;
   border: 1px solid rgba(255, 255, 255, 0.42);
   border-radius: 999px;
-  background: rgba(27, 48, 35, 0.45);
+  background: rgba(17, 31, 22, 0.68);
   color: #fff;
   font-size: 0.67rem;
   font-weight: 600;
@@ -139,7 +139,7 @@ defineProps({
 
 .title-row h2 {
   margin: 0;
-  color: #284f3b;
+  color: var(--text-heading);
   font-size: 1.32rem;
   line-height: 1.2;
   letter-spacing: -0.025em;
@@ -148,14 +148,14 @@ defineProps({
 
 .japanese-name {
   margin: 4px 0 0;
-  color: #88928a;
+  color: var(--text-muted);
   font-size: 0.8rem;
   line-height: 1.3;
 }
 
 .card-arrow {
   flex: 0 0 auto;
-  color: #66816d;
+  color: var(--text-eyebrow);
   transition: transform 0.2s ease;
 }
 
@@ -168,7 +168,7 @@ defineProps({
   display: -webkit-box;
   overflow: hidden;
   margin: 13px 0 17px;
-  color: #647168;
+  color: var(--text-body);
   font-size: 0.85rem;
   line-height: 1.65;
   -webkit-box-orient: vertical;
@@ -182,19 +182,19 @@ defineProps({
   gap: 12px;
   margin-top: auto;
   padding-top: 12px;
-  border-top: 1px solid rgba(40, 79, 59, 0.11);
+  border-top: 1px solid var(--border-subtle);
 }
 
 .difficulty {
   flex: 0 0 auto;
-  color: #54735c;
+  color: var(--text-accent);
   font-size: 0.72rem;
   font-weight: 700;
 }
 
 .episodes {
   overflow: hidden;
-  color: #929b93;
+  color: var(--text-muted);
   font-size: 0.68rem;
   text-align: right;
   text-overflow: ellipsis;

@@ -14,7 +14,7 @@
 <style scoped>
 /* Spacing is left to the page that places the credit */
 .art-credit {
-  color: #5d6960;
+  color: var(--text-muted);
   font-size: 0.72rem;
   line-height: 1.6;
 }
@@ -25,7 +25,7 @@
 }
 
 .art-credit a:focus-visible {
-  outline: 2px solid #63876d;
+  outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
   border-radius: 2px;
 }

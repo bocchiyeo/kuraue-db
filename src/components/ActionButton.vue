@@ -64,6 +64,11 @@ defineEmits(['click'])
   box-shadow: 0 18px 30px rgba(241, 182, 104, 0.35);
 }
 
+.variant-primary:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+
 .variant-secondary {
   border-color: rgba(255, 255, 255, 0.7);
   background: rgba(255, 255, 255, 0.04);
@@ -76,9 +81,9 @@ defineEmits(['click'])
 }
 
 .variant-ghost {
-  border-color: rgba(17, 24, 39, 0.2);
-  background: rgba(255, 255, 255, 0.55);
-  color: #11212c !important;
+  border-color: var(--border-default);
+  background: var(--bg-surface-input);
+  color: var(--text-heading) !important;
 }
 
 .variant-nav {

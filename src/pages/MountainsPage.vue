@@ -101,15 +101,9 @@ const clearFilters = () => {
 
 <style scoped>
 .mountains-page {
-  --forest: #284f3b;
-  --forest-deep: #1f3d2e;
-  --ink: #25332b;
-  --muted: #728077;
-  --paper: #f4efe8;
-  --line: rgba(40, 79, 59, 0.14);
   min-height: calc(100vh - 72px);
-  background: var(--paper);
-  color: var(--ink);
+  background: var(--bg-page);
+  color: var(--text-body);
 }
 
 .eyebrow {
@@ -128,7 +122,7 @@ const clearFilters = () => {
 
 .eyebrow.dark {
   margin-bottom: 12px;
-  color: #65806c;
+  color: var(--text-eyebrow);
 }
 
 .archive-section {
@@ -146,7 +140,7 @@ const clearFilters = () => {
 
 .section-heading h1 {
   margin: 0;
-  color: var(--forest-deep);
+  color: var(--text-heading);
   font-size: clamp(2rem, 4vw, 3rem);
   line-height: 1.13;
   letter-spacing: -0.045em;
@@ -154,12 +148,12 @@ const clearFilters = () => {
 
 .result-count {
   margin: 0 0 5px;
-  color: #78847c;
+  color: var(--text-muted);
   font-size: 0.86rem;
 }
 
 .result-count strong {
-  color: var(--forest);
+  color: var(--text-accent);
 }
 
 .filter-bar {
@@ -173,10 +167,10 @@ const clearFilters = () => {
   display: flex;
   align-items: center;
   min-height: 50px;
-  border: 1px solid rgba(40, 79, 59, 0.16);
+  border: 1px solid var(--border-default);
   border-radius: 14px;
-  background: rgba(255, 255, 255, 0.68);
-  color: #748178;
+  background: var(--bg-surface-input);
+  color: var(--text-muted);
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
@@ -188,8 +182,8 @@ const clearFilters = () => {
 
 .search-field:focus-within,
 .season-field:focus-within {
-  border-color: #63876d;
-  box-shadow: 0 0 0 3px rgba(82, 126, 92, 0.12);
+  border-color: var(--focus-ring);
+  box-shadow: 0 0 0 3px var(--focus-glow);
 }
 
 .search-field input,
@@ -198,12 +192,17 @@ const clearFilters = () => {
   border: 0;
   outline: 0;
   background: transparent;
-  color: var(--ink);
+  color: var(--text-heading);
   font: inherit;
 }
 
 .search-field input::placeholder {
-  color: #929c95;
+  color: var(--text-muted);
+}
+
+.season-field option {
+  background-color: var(--bg-surface);
+  color: var(--text-heading);
 }
 
 .season-field {
@@ -234,15 +233,15 @@ const clearFilters = () => {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  border: 1px dashed rgba(40, 79, 59, 0.24);
+  border: 1px dashed var(--border-dashed);
   border-radius: 24px;
-  color: #758078;
+  color: var(--text-secondary);
   text-align: center;
 }
 
 .empty-state h3 {
   margin: 12px 0 4px;
-  color: var(--forest-deep);
+  color: var(--text-heading);
   font-size: 1.25rem;
 }
 
@@ -254,16 +253,22 @@ const clearFilters = () => {
 .empty-state button {
   margin-top: 18px;
   padding: 9px 15px;
-  border: 1px solid rgba(40, 79, 59, 0.26);
+  border: 1px solid var(--border-strong);
   border-radius: 999px;
   background: transparent;
-  color: var(--forest);
+  color: var(--text-accent);
   font: inherit;
   cursor: pointer;
 }
 
-.empty-state button:hover {
-  background: rgba(40, 79, 59, 0.08);
+.empty-state button:hover,
+.empty-state button:focus-visible {
+  background: var(--bg-surface-hover);
+}
+
+.empty-state button:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 3px;
 }
 
 .sr-only {
@@ -281,6 +286,14 @@ const clearFilters = () => {
 @media (max-width: 1000px) {
   .mountains-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* iOS Safari zooms into form fields under 16px on focus (portrait & landscape) */
+@media (max-width: 960px), (hover: none) and (pointer: coarse) {
+  .search-field input,
+  .season-field select {
+    font-size: 16px;
   }
 }
 
@@ -304,12 +317,6 @@ const clearFilters = () => {
 
   .filter-bar {
     flex-direction: column;
-  }
-
-  /* iOS Safari zooms into form fields under 16px on focus */
-  .search-field input,
-  .season-field select {
-    font-size: 16px;
   }
 
   .season-field {
