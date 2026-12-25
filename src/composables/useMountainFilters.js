@@ -137,6 +137,7 @@ export function useMountainFilters({ mountains, characters, getClimbersForMounta
     if (trimmedQ) {
       chips.push({
         key: 'q',
+        group: 'q',
         label: `“${trimmedQ}”`,
         remove: () => {
           searchInput.value = ''
@@ -148,6 +149,7 @@ export function useMountainFilters({ mountains, characters, getClimbersForMounta
     for (const season of seasons.value) {
       chips.push({
         key: `season:${season}`,
+        group: 'season',
         label: seasonLabels.get(season) || season,
         remove: () => {
           seasons.value = seasons.value.filter((item) => item !== season)
@@ -158,6 +160,7 @@ export function useMountainFilters({ mountains, characters, getClimbersForMounta
     for (const level of difficulty.value) {
       chips.push({
         key: `difficulty:${level}`,
+        group: 'difficulty',
         label: difficultyLabels.get(level) || level,
         remove: () => {
           difficulty.value = difficulty.value.filter((item) => item !== level)
@@ -168,6 +171,7 @@ export function useMountainFilters({ mountains, characters, getClimbersForMounta
     for (const slug of climbers.value) {
       chips.push({
         key: `climber:${slug}`,
+        group: 'climber',
         label: climberLabels.get(slug) || slug,
         remove: () => {
           climbers.value = climbers.value.filter((item) => item !== slug)

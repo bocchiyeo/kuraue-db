@@ -21,6 +21,10 @@
         <q-icon :name="icon" size="20px" class="filter-select-icon" aria-hidden="true" />
       </template>
 
+      <template v-if="menuHint" #before-options>
+        <div class="filter-select-menu-hint">{{ menuHint }}</div>
+      </template>
+
       <template #option="{ itemProps, opt, selected }">
         <q-item
           v-bind="itemProps"
@@ -75,6 +79,14 @@ const props = defineProps({
     type: String,
     default: '',
   },
+  menuHint: {
+    type: String,
+    default: '',
+  },
+  multiSuffix: {
+    type: String,
+    default: 'selected',
+  },
 })
 
 const emit = defineEmits(['update:modelValue'])
@@ -90,7 +102,7 @@ const displayValue = computed(() => {
     const value = props.modelValue[0]
     return optionLabels.value.get(value) || value
   }
-  return `${count} selected`
+  return `${count} ${props.multiSuffix}`
 })
 
 const onUpdate = (value) => {
@@ -204,6 +216,17 @@ body.body--dark .q-menu.filter-select-menu {
   background: var(--bg-surface);
   box-shadow: var(--shadow-md);
   color: var(--text-heading);
+}
+
+.filter-select-menu .filter-select-menu-hint {
+  padding: 6px 10px 8px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid var(--border-subtle);
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  line-height: 1.3;
 }
 
 .q-menu.filter-select-menu .q-virtual-scroll__content {

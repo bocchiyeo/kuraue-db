@@ -43,7 +43,9 @@
               v-model="climbers"
               :options="climberOptions"
               label="Climbed together by"
-              all-label="Any climbers"
+              all-label="Climbed by"
+              multi-suffix="together"
+              menu-hint="Climbed together (match all)"
               icon="group"
             />
           </div>
@@ -55,7 +57,7 @@
               aria-label="Active filters"
             >
               <button
-                v-for="chip in activeChips"
+                v-for="chip in otherChips"
                 :key="chip.key"
                 type="button"
                 class="filter-chip"
@@ -65,6 +67,29 @@
                 <span>{{ chip.label }}</span>
                 <q-icon name="close" size="16px" aria-hidden="true" />
               </button>
+              <span
+                v-if="climberChips.length"
+                class="climber-chip-group"
+                :role="climberChips.length > 1 ? 'group' : undefined"
+                :aria-label="climberChips.length > 1 ? 'Climbed together (match all)' : undefined"
+              >
+                <span
+                  v-for="(chip, index) in climberChips"
+                  :key="chip.key"
+                  class="climber-chip-item"
+                >
+                  <span v-if="index > 0" class="filter-chip-joiner" aria-hidden="true">+</span>
+                  <button
+                    type="button"
+                    class="filter-chip"
+                    :aria-label="`Remove filter: ${chip.label}`"
+                    @click="chip.remove"
+                  >
+                    <span>{{ chip.label }}</span>
+                    <q-icon name="close" size="16px" aria-hidden="true" />
+                  </button>
+                </span>
+              </span>
               <button type="button" class="clear-filters-btn" @click="clearAll">Clear all</button>
             </div>
           </Transition>
@@ -101,6 +126,7 @@
 </template>
 
 <script setup>
+import { computed } from 'vue'
 import FilterSelect from '../components/FilterSelect.vue'
 import MountainCard from '../components/MountainCard.vue'
 import { useMountainFilters } from '../composables/useMountainFilters'
@@ -126,6 +152,9 @@ const {
   characters,
   getClimbersForMountain,
 })
+
+const otherChips = computed(() => activeChips.value.filter((chip) => chip.group !== 'climber'))
+const climberChips = computed(() => activeChips.value.filter((chip) => chip.group === 'climber'))
 </script>
 
 <style scoped>
@@ -243,9 +272,35 @@ const {
   padding-top: 2px;
 }
 
+.climber-chip-group {
+  display: inline-flex;
+  max-width: 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.climber-chip-item {
+  display: inline-flex;
+  max-width: 100%;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+}
+
+.filter-chip-joiner {
+  flex: 0 0 auto;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  font-weight: 700;
+  line-height: 1;
+  user-select: none;
+}
+
 .filter-chip {
   display: inline-flex;
   max-width: 100%;
+  min-width: 0;
   min-height: 36px;
   align-items: center;
   gap: 6px;
